@@ -122,6 +122,71 @@
   font-weight: 700;
 }
 
+.stickyBar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .stickyBar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #dedede;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .stickyBarVisible {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .stickyInfo {
+    min-width: 0;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    color: #111;
+    line-height: 1.35;
+  }
+
+  .stickyInfo strong {
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .stickyInfo span {
+    color: #666;
+    font-size: 12px;
+  }
+
+  .stickyInfo .stickyError {
+    color: #b3222f;
+  }
+
+  .stickyBar .button {
+    width: auto;
+    flex: 0 0 auto;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .stickyBar {
+    transition: none;
+  }
+}
+
 @media (max-width: 480px) {
   .actions {
     grid-template-columns: 1fr;

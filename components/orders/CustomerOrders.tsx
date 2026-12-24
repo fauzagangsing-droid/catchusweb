@@ -31,7 +31,7 @@ export default function CustomerOrders({ orders, error }: CustomerOrdersProps) {
           <i className="ri-file-list-3-line" aria-hidden="true" />
           <h2>Belum ada pesanan</h2>
           <p>Pesanan yang telah dibuat akan muncul di sini.</p>
-          <Link href="/#produk">Lanjut Belanja</Link>
+          <Link href="/shop">Lanjut Belanja</Link>
         </section>
       ) : (
         <div className={styles.list}>

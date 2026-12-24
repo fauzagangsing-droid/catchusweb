@@ -116,7 +116,7 @@ export default function CartPageClient({ brandName }: CartPageClientProps) {
       <header className={styles.header}>
         <div className={`container ${styles.headerInner}`}>
           <Link href="/" className={styles.brand}>{brandName}</Link>
-          <Link href="/#produk" className={styles.continueLink}>
+          <Link href="/shop" className={styles.continueLink}>
             <i className="ri-arrow-left-line" aria-hidden="true" />
             Lanjut Belanja
           </Link>
@@ -145,7 +145,7 @@ export default function CartPageClient({ brandName }: CartPageClientProps) {
             <i className="ri-shopping-cart-line" aria-hidden="true" />
             <h2>Keranjang Anda kosong</h2>
             <p>Jelajahi produk terbaru Catchus dan tambahkan produk favorit Anda.</p>
-            <Link href="/#produk">Lanjut Belanja</Link>
+            <Link href="/shop">Lanjut Belanja</Link>
           </section>
         ) : (
           <div className={styles.layout}>

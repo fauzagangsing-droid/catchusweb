@@ -239,7 +239,7 @@ export default function CheckoutClient({
         ) : items.length === 0 ? (
           <section className={styles.empty}>
             <h2>Keranjang Anda kosong</h2>
-            <Link href="/#produk">Lanjut Belanja</Link>
+            <Link href="/shop">Lanjut Belanja</Link>
           </section>
         ) : (
           <div className={styles.layout}>

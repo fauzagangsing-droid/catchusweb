@@ -19,14 +19,16 @@ export default function Navbar({ brandName, logoUrl }: NavbarProps) {
       <div className="container">
         <div className="navbar-box">
           <div className="logo">
-            {logoUrl ? (
-              // Admin-configured logos may use any trusted public host, which
-              // cannot be known ahead of time for next/image allow-listing.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={`${brandName} official logo`} />
-            ) : (
-              <span className="brand-name">{brandName}</span>
-            )}
+            <Link href="/" aria-label={`${brandName} - Beranda`}>
+              {logoUrl ? (
+                // Admin-configured logos may use any trusted public host, which
+                // cannot be known ahead of time for next/image allow-listing.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt={`${brandName} official logo`} />
+              ) : (
+                <span className="brand-name">{brandName}</span>
+              )}
+            </Link>
           </div>
           <ProductSearch />
           <ul className={`menu${menuActive ? " menu-active" : ""}`}>
