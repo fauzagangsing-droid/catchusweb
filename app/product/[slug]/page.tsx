@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import Navbar from "@/components/Navbar";
 import ProductGallery from "@/components/ProductGallery";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import ProductReviews from "@/components/reviews/ProductReviews";
@@ -93,7 +94,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const productJsonLd = buildProductJsonLd(product, settings);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", pathname: "/" },
-    { name: "Products", pathname: "/#produk" },
+    { name: "Products", pathname: "/shop" },
     { name: product.name, pathname: `/product/${product.slug}` },
   ]);
 
@@ -101,21 +102,13 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     <div className={styles.page}>
       <JsonLd data={productJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <header className={styles.header}>
-        <div className={`container ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand}>{settings.brand_name}</Link>
-          <Link href="/#produk" className={styles.backLink}>
-            <i className="ri-arrow-left-line" />
-            Back to Products
-          </Link>
-        </div>
-      </header>
+      <Navbar brandName={settings.brand_name} logoUrl={settings.logo_url} />
 
       <main className={`container ${styles.main}`}>
         <nav className={styles.breadcrumb} aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <i className="ri-arrow-right-s-line" />
-          <Link href="/#produk">Products</Link>
+          <Link href="/shop">Products</Link>
           <i className="ri-arrow-right-s-line" />
           <span>{product.name}</span>
         </nav>
@@ -139,6 +132,14 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               <span className={styles.price}>{formatRupiah(product.price)}</span>
             </div>
 
+            <AddToCartButton
+              productId={product.id}
+              productName={product.name}
+              price={formatRupiah(product.price)}
+              stock={product.stock}
+              sizes={product.product_size_inventory}
+            />
+
             <div className={styles.availabilityRow}>
               <span>Availability</span>
               <strong className={product.stock > 0 ? styles.inStock : styles.outOfStock}>
@@ -149,23 +150,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             {product.short_description && (
               <p className={styles.shortDescription}>{product.short_description}</p>
             )}
-
-            <div className={styles.informationBlock}>
-              <span className={styles.sectionEyebrow}>Product Information</span>
-            <dl className={styles.facts}>
-              {product.category && <div><dt>Category</dt><dd>{product.category.name}</dd></div>}
-              {product.brand && <div><dt>Brand</dt><dd>{product.brand}</dd></div>}
-              {product.sku && <div><dt>SKU</dt><dd>{product.sku}</dd></div>}
-              <div><dt>Weight</dt><dd>{product.weight} kg</dd></div>
-            </dl>
-            </div>
-
-            <AddToCartButton
-              productId={product.id}
-              productName={product.name}
-              stock={product.stock}
-              sizes={product.product_size_inventory}
-            />
 
             {marketplaces.length > 0 && (
               <div className={styles.marketplaces}>
@@ -186,6 +170,16 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               <h2>About this product</h2>
               <p>{product.description || product.short_description || "Full product information will be available soon."}</p>
             </section>
+
+            <div className={styles.informationBlock}>
+              <span className={styles.sectionEyebrow}>Product Information</span>
+            <dl className={styles.facts}>
+              {product.category && <div><dt>Category</dt><dd>{product.category.name}</dd></div>}
+              {product.brand && <div><dt>Brand</dt><dd>{product.brand}</dd></div>}
+              {product.sku && <div><dt>SKU</dt><dd>{product.sku}</dd></div>}
+              <div><dt>Weight</dt><dd>{product.weight} kg</dd></div>
+            </dl>
+            </div>
 
             <section className={styles.shippingSection}>
               <span className={styles.sectionEyebrow}>Shipping Information</span>
@@ -212,7 +206,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 <span className={styles.sectionEyebrow}>You may also like</span>
                 <h2>Related Products</h2>
               </div>
-              <Link href="/#produk">View all products <i className="ri-arrow-right-line" /></Link>
+              <Link href="/shop">View all products <i className="ri-arrow-right-line" /></Link>
             </div>
             <div className={styles.relatedGrid}>
               {relatedProducts?.map((relatedProduct) => {
