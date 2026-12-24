@@ -22,16 +22,26 @@ Set the variables listed in `.env.example`, using
 
 Start Next.js with `BACKEND_URL=http://localhost:8080`. `GET /health` returns `ok`.
 
-## Cut over
+## Deploy on Vercel
 
-1. Deploy this directory with its `Dockerfile`, behind HTTPS.
-2. Set `ALLOWED_ORIGINS` to every origin customers use, for example both the
-   `www` and bare domains. Other origins get a 403 on writes.
-3. Use the same `APICO_API_KEY` as Next.js: it also signs shipping quotes.
-4. Set `BACKEND_URL` on the Next.js deployment and redeploy.
+The API is a second Vercel project built from the same repository. The
+storefront project keeps its current settings.
 
-To roll back, clear `BACKEND_URL` and redeploy. Delete `app/api` only once the
-Rust service has proven itself, since that removes the rollback path.
+1. Import the repository again as a new project and set **Root Directory** to
+   `backend`. `vercel.json` selects the Rust framework preset.
+2. Add the variables from `.env.example`, except `PORT`, which Vercel sets.
+   - `ALLOWED_ORIGINS`: every origin customers use, for example both the `www`
+     and bare domains. Other origins get a 403 on writes.
+   - `APICO_API_KEY`: the same value as the storefront, because it also signs
+     shipping quotes.
+3. Set the function region to the one closest to the Supabase project.
+4. Deploy, then check that `/health` on the production domain returns `ok`.
+5. Set `BACKEND_URL` on the storefront project to that production domain, for
+   example `https://catchus-api.vercel.app`, and redeploy it.
+
+To roll back, remove `BACKEND_URL` and redeploy the storefront. Delete `app/api`
+only once the Rust service has proven itself, since that removes the rollback
+path.
 
 ## Checks
 
