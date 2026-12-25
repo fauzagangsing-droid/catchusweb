@@ -10,6 +10,20 @@ import {
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const backendUrl = process.env.BACKEND_URL?.trim();
+
+/**
+ * Continues the request, sending the API to the Rust service in `backend/`
+ * when BACKEND_URL is set. This lives here instead of in next.config.js
+ * rewrites because those drop the refreshed session cookies set below.
+ */
+function forward(request: NextRequest): NextResponse {
+  const { pathname, search } = request.nextUrl;
+  if (backendUrl && pathname.startsWith("/api/")) {
+    return NextResponse.rewrite(new URL(pathname + search, backendUrl), { request });
+  }
+  return NextResponse.next({ request });
+}
 
 function copySessionResponse(source: NextResponse, target: NextResponse) {
   source.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
@@ -21,9 +35,9 @@ function copySessionResponse(source: NextResponse, target: NextResponse) {
 }
 
 export async function middleware(request: NextRequest) {
-  if (!supabaseUrl || !supabaseAnonKey) return NextResponse.next();
+  if (!supabaseUrl || !supabaseAnonKey) return forward(request);
 
-  let response = NextResponse.next({ request });
+  let response = forward(request);
   const sessionOnly = request.cookies.get(SESSION_ONLY_COOKIE)?.value === "1";
   const supabase = createServerClient<Database, "public">(supabaseUrl, supabaseAnonKey, {
     cookieOptions: {
@@ -36,7 +50,7 @@ export async function middleware(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        response = NextResponse.next({ request });
+        response = forward(request);
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(
             name,
