@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CategoryProducts from "@/components/CategoryProducts";
-import Footer from "@/components/Footer";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
 import JsonLd from "@/components/JsonLd";
-import Navbar from "@/components/Navbar";
-import { toUiProduct } from "@/lib/adapters";
+import CartDrawerProvider from "@/components/jalanan/CartDrawerProvider";
+import Catalog from "@/components/jalanan/Catalog";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import styles from "@/components/jalanan/Jalanan.module.css";
 import {
+  getCategories,
   getCategoryBySlug,
   getProductsByCategory,
   getWebsiteSettings,
 } from "@/lib/queries";
 import { buildBreadcrumbJsonLd, buildPublicMetadata } from "@/lib/seo";
+import { buildCatalogShowcase } from "@/lib/showcase";
 import { DEFAULT_WEBSITE_SETTINGS } from "@/lib/website-settings";
 
 export const dynamic = "force-dynamic";
@@ -67,23 +70,30 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
   if (!category) notFound();
 
-  const productsResult = await getProductsByCategory(category.id);
-  const products = (productsResult.data ?? []).map(toUiProduct);
+  const [productsResult, categoriesResult] = await Promise.all([
+    getProductsByCategory(category.id),
+    getCategories(),
+  ]);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", pathname: "/" },
     { name: category.name, pathname: `/category/${category.slug}` },
   ]);
 
   return (
-    <>
+    <div className={`${styles.page} ${jalananFontVariables}`}>
       <JsonLd data={breadcrumbJsonLd} />
-      <Navbar brandName={settings.brand_name} logoUrl={settings.logo_url} />
-      <CategoryProducts
-        categoryName={category.name}
-        products={products}
-        errorMessage={productsResult.error}
-      />
-      <Footer settings={settings} />
-    </>
+      <CartDrawerProvider>
+        <Catalog
+          brandName={settings.brand_name}
+          logoUrl={settings.logo_url}
+          title={category.name}
+          showcase={buildCatalogShowcase(category.name, productsResult.data ?? [])}
+          categories={categoriesResult.data ?? []}
+          activeCategory={category.slug}
+          hasError={Boolean(productsResult.error)}
+        />
+        <SiteFooter settings={settings} />
+      </CartDrawerProvider>
+    </div>
   );
 }

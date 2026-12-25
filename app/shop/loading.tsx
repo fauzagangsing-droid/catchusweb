@@ -1,14 +1,10 @@
-// Shop-segment loading fallback. It reuses the existing catalog classes so no
-// additional styling is needed.
+import { jalananFontVariables } from "@/app/fonts/jalanan";
+import styles from "@/components/jalanan/Jalanan.module.css";
+
 export default function Loading() {
   return (
-    <div className="produk">
-      <div className="container">
-        <div className="produk-box">
-          <h1>Produk Kami</h1>
-          <p>Memuat produk...</p>
-        </div>
-      </div>
-    </div>
+    <main className={`${styles.page} ${styles.wall} ${styles.loading} ${jalananFontVariables}`}>
+      <p className={styles.gothic} role="status">Bentar...</p>
+    </main>
   );
 }

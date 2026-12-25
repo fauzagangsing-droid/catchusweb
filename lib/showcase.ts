@@ -103,6 +103,9 @@ const PHOTO_FRAMING: Record<string, PhotoFraming> = {
   "4d88defa-5a7f-4cd1-b483-606535093030.png": { ratio: 763 / 774, zoom: 1.45 },
   "beanie.png": { ratio: 713 / 624, zoom: 1.5 },
   "baju4.png": { zoom: 1.12 },
+  "baju5.png": { zoom: 1.45 },
+  "baju10.png": { zoom: 1.3 },
+  "baju11.png": { zoom: 1.22 },
 };
 
 /** The model in the hero poster wears this product. */
@@ -161,6 +164,9 @@ export interface ShowcaseProduct {
   isCutout: boolean;
   price: string;
   priceTag: string;
+  /** Previous price and discount, while the product is on sale. */
+  sale: { price: string; discount: string } | null;
+  featured: boolean;
   color: PosterColor | null;
   stock: number;
   info: string;
@@ -247,6 +253,7 @@ function framePhoto(url: string) {
 
 function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
   const display = PRODUCT_DISPLAY[product.slug];
+  const { compare_price: comparePrice, price } = product;
   const sizes = product.product_size_inventory
     .filter((size) => size.is_enabled)
     .sort((a, b) => SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size))
@@ -272,8 +279,16 @@ function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
     name: product.name,
     label: productLabel(product),
     ...framePhoto(resolveProductImage(product)),
-    price: formatPosterPrice(product.price),
-    priceTag: formatPriceTag(product.price),
+    price: formatPosterPrice(price),
+    priceTag: formatPriceTag(price),
+    sale:
+      comparePrice && comparePrice > price
+        ? {
+            price: formatPosterPrice(comparePrice),
+            discount: `${Math.round((1 - price / comparePrice) * 100)}%`,
+          }
+        : null,
+    featured: product.featured,
     color: display?.color ?? null,
     stock: product.stock,
     info,
@@ -367,8 +382,6 @@ export interface ProductPageShowcase {
   extraPhoto: ShowcaseArt | null;
   note: string | null;
   tag: string;
-  /** Previous price and discount, while the product is on sale. */
-  sale: { price: string; discount: string } | null;
   restockHref: string | null;
   suggestions: ShowcaseProduct[];
 }
@@ -438,7 +451,6 @@ export function buildProductPageShowcase(
 ): ProductPageShowcase {
   const display = PRODUCT_DISPLAY[current.slug];
   const product = toShowcaseProduct(current);
-  const { compare_price: comparePrice, price } = current;
   const summary = current.short_description?.trim();
   const headline = display?.headline ?? splitHeadline(product.label);
 
@@ -451,14 +463,38 @@ export function buildProductPageShowcase(
     // Several products repeat their own name as the short description.
     note: summary && summary !== current.name ? summary : display?.note ?? null,
     tag: resolveTag(product, display?.tag),
-    sale:
-      comparePrice && comparePrice > price
-        ? {
-            price: formatPosterPrice(comparePrice),
-            discount: `${Math.round((1 - price / comparePrice) * 100)}%`,
-          }
-        : null,
     restockHref: whatsappHref(whatsapp, restockMessage([product.label])),
     suggestions: buildSuggestions(products, current),
+  };
+}
+
+export interface CatalogShowcase {
+  /** Title lines on narrow screens. Wide screens join them on one line. */
+  titleLines: string[];
+  titleSize: [wide: number, narrow: number];
+  ready: ShowcaseProduct[];
+  soldOut: ShowcaseProduct[];
+}
+
+export function buildCatalogShowcase(
+  title: string,
+  products: ProductWithRelations[]
+): CatalogShowcase {
+  const titleLines = splitHeadline(title);
+  const catalog = sortBySlugs(products, RACK_ORDER).map(toShowcaseProduct);
+
+  return {
+    titleLines,
+    titleSize: [
+      Math.min(92 / headlineWidth(title), 26),
+      Math.min(90 / Math.max(...titleLines.map(headlineWidth)), 36),
+    ],
+    ready: catalog
+      .filter((product) => product.inStock)
+      .map((product, index) => ({
+        ...product,
+        color: product.color ?? POSTER_COLORS[index % POSTER_COLORS.length],
+      })),
+    soldOut: catalog.filter((product) => !product.inStock),
   };
 }

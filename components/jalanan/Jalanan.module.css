@@ -158,6 +158,14 @@ body:has(.page) {
   display: none;
 }
 
+.loading {
+  display: grid;
+  min-height: 100vh;
+  color: var(--light);
+  font-size: clamp(76px, 16vw, 200px);
+  place-items: center;
+}
+
 /* ---------- Navigation ---------- */
 
 .nav {
@@ -1488,6 +1496,11 @@ body:has(.page) {
 @media (max-width: 360px) {
   .nav {
     font-size: 15px;
+  }
+
+  .nav a,
+  .cartButton {
+    padding-block: 15px;
   }
 
   .cartButton {

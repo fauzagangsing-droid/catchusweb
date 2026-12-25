@@ -55,7 +55,8 @@ export default function ProductPoster({
   showcase,
   marketplaces,
 }: ProductPosterProps) {
-  const { product, model, extraPhoto, note, sale, restockHref } = showcase;
+  const { product, model, extraPhoto, note, restockHref } = showcase;
+  const { sale } = product;
   const isBlue = product.color === "blue";
   const look = model ? styles.withModel : isBlue ? styles.onBlue : "";
 

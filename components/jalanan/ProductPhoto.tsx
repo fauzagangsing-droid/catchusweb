@@ -14,6 +14,7 @@ export default function ProductPhoto({ product, sizes, className = "", priority 
   return (
     <div
       className={`${styles.productPhoto} ${product.isCutout ? "" : styles.framedPhoto} ${className}`}
+      data-cutout={product.isCutout}
       style={{ aspectRatio: product.imageRatio }}>
       <Image
         src={product.image}

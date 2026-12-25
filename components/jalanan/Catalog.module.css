@@ -1,0 +1,282 @@
+/* Shop and category pages in the "poster jalanan" look. Used together with
+   the shared classes in Jalanan.module.css, inside its .page wrapper. */
+
+.header {
+  position: relative;
+  padding: 84px 3vw 128px;
+  overflow: hidden;
+}
+
+.header h1 {
+  position: relative;
+  font-size: var(--size);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.spray {
+  position: absolute;
+  top: 1vw;
+  right: -2vw;
+  width: 44vw;
+  height: auto;
+}
+
+.count {
+  right: 4vw;
+  bottom: 46px;
+  font-size: 7.4vw;
+  transform: rotate(-7deg);
+}
+
+/* ---------- Products ---------- */
+
+.rack {
+  position: relative;
+  padding: 80px 4vw 120px;
+}
+
+.rackHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-bottom: 54px;
+}
+
+.rackHead h2,
+.soldOut h2 {
+  color: var(--light);
+  font-size: clamp(90px, 13vw, 200px);
+}
+
+.rackHead h2 {
+  transform: rotate(-3deg);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 20px;
+  background: #fff;
+  font: 400 22px/1 var(--block);
+  text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+
+.tabs a:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.tabs a:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.tabs a[aria-current] {
+  background: var(--black);
+  color: #fff;
+}
+
+.empty {
+  color: var(--light);
+  font-size: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 44px 1.8vw;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 16px 16px;
+  box-shadow: 0 8px 18px #0008;
+  color: var(--black);
+  transform: rotate(-1.4deg);
+  transition: transform 0.15s;
+}
+
+.card:nth-child(3n + 2) {
+  transform: rotate(1.2deg);
+}
+
+.card:nth-child(3n) {
+  transform: rotate(-0.6deg);
+}
+
+.card:hover {
+  z-index: 4;
+  transform: rotate(0) scale(1.02);
+}
+
+.grid .red {
+  background: var(--red);
+  color: #fff;
+}
+
+.grid .blue {
+  background: var(--blue);
+  color: #fff;
+}
+
+.card h3 {
+  font-size: clamp(24px, 2.5vw, 42px);
+  overflow-wrap: anywhere;
+}
+
+.card .badge {
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  right: -8px;
+  padding: 7px 9px;
+  background: var(--black);
+  color: #fff;
+  font: 400 19px/1 var(--block);
+  text-transform: uppercase;
+  transform: rotate(7deg);
+}
+
+.card .photo {
+  width: 100%;
+  margin: auto 0;
+}
+
+.price {
+  margin-top: 6px;
+  font-size: clamp(64px, 7vw, 112px);
+  letter-spacing: -0.03em;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-top: 14px;
+}
+
+.meta s {
+  opacity: 0.85;
+}
+
+/* ---------- Sold out ---------- */
+
+.soldOut {
+  position: relative;
+  padding: 70px 4vw 120px;
+}
+
+.soldOut h2 + p {
+  margin: 18px 0 54px;
+  font-size: 20px;
+}
+
+.soldOut .badge {
+  background: var(--red);
+}
+
+/* Lets the paper show through the white background of a photo. */
+.soldOut .photo[data-cutout="false"] {
+  outline: 0;
+  background: none;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding: 76px 4vw 112px;
+  }
+
+  .header h1 {
+    font-size: var(--size-narrow);
+  }
+
+  .header h1 span {
+    display: block;
+  }
+
+  .spray {
+    top: 14vw;
+    right: -30vw;
+    width: 116vw;
+  }
+
+  .count {
+    right: 6vw;
+    bottom: 46px;
+    font-size: 15vw;
+  }
+
+  .rack {
+    padding: 64px 5vw 90px;
+  }
+
+  .rackHead h2,
+  .soldOut h2 {
+    font-size: 30vw;
+  }
+
+  .tabs a {
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 19px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 4vw;
+  }
+
+  .card {
+    padding: 22px 11px 12px;
+  }
+
+  .card h3 {
+    font-size: 6.4vw;
+  }
+
+  .card .badge {
+    right: -4px;
+    font-size: 17px;
+  }
+
+  .price {
+    font-size: 18vw;
+  }
+
+  .meta {
+    font-size: 15px;
+  }
+
+  .soldOut {
+    padding: 64px 5vw 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
