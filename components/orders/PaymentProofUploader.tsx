@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import layout from "@/components/jalanan/OrderPage.module.css";
 import styles from "./PaymentProofUploader.module.css";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -11,6 +13,8 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 interface PaymentProofUploaderProps {
   orderId: string;
   canUpload: boolean;
+  /** Replaces the form when no proof can be sent. */
+  closedMessage: string;
   hasExistingProof: boolean;
   initialNotes: string;
   rejectionReason: string | null;
@@ -19,6 +23,7 @@ interface PaymentProofUploaderProps {
 export default function PaymentProofUploader({
   orderId,
   canUpload,
+  closedMessage,
   hasExistingProof,
   initialNotes,
   rejectionReason,
@@ -93,21 +98,42 @@ export default function PaymentProofUploader({
   }
 
   return (
-    <section className={styles.card}>
-      <div><span>Bukti pembayaran</span><h2>Upload Payment Proof</h2></div>
-      {rejectionReason && <p className={styles.rejected}>Alasan penolakan: {rejectionReason}</p>}
-      {loadingPreview ? <div className={styles.loading}>Memuat bukti...</div> : preview && (
-        <div className={styles.preview}><Image src={preview} alt="Bukti pembayaran" fill unoptimized sizes="(max-width: 600px) 100vw, 420px" /></div>
+    <>
+      {rejectionReason && <p className={shared.error}>Alasan ditolak: {rejectionReason}</p>}
+      {!canUpload && <p>{closedMessage}</p>}
+      {loadingPreview ? (
+        <p role="status">Memuat bukti...</p>
+      ) : preview && (
+        <div className={styles.preview}>
+          <Image src={preview} alt="Bukti pembayaran" fill unoptimized sizes="(max-width: 600px) 100vw, 420px" />
+        </div>
       )}
-      {canUpload ? (
-        <form onSubmit={upload}>
-          <label>Gambar bukti pembayaran<input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={selectFile} disabled={uploading} /></label>
-          <label>Catatan (opsional)<textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={3} disabled={uploading} /></label>
-          {error && <p className={styles.error} role="alert">{error}</p>}
-          <button type="submit" disabled={uploading || !file}>{uploading ? "Mengunggah..." : "Upload Bukti"}</button>
+      {canUpload && (
+        <form className={styles.form} onSubmit={upload}>
+          <div className={layout.field}>
+            <label htmlFor="payment-proof">Gambar bukti pembayaran</label>
+            <input
+              id="payment-proof"
+              className={styles.file}
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              aria-describedby="payment-proof-hint"
+              onChange={selectFile}
+              disabled={uploading}
+            />
+            <span id="payment-proof-hint">JPG, PNG, atau WEBP. Maksimal 5 MB.</span>
+          </div>
+          <div className={layout.field}>
+            <label htmlFor="payment-notes">Catatan (opsional)</label>
+            <textarea id="payment-notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={3} disabled={uploading} />
+          </div>
+          {error && <p className={shared.error} role="alert">{error}</p>}
+          <button type="submit" className={shared.cta} disabled={uploading || !file}>
+            {uploading ? "Mengunggah..." : "Upload bukti"}
+          </button>
         </form>
-      ) : <p className={styles.notice}>Bukti sudah dikirim dan sedang menunggu verifikasi admin.</p>}
-      {toast && <div className={styles.toast} role="status">{toast}</div>}
-    </section>
+      )}
+      {toast && <div className={layout.toast} role="status">{toast}</div>}
+    </>
   );
 }

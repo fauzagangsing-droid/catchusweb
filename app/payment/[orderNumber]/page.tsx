@@ -1,12 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import layout from "@/components/jalanan/OrderPage.module.css";
+import PageHeader from "@/components/jalanan/PageHeader";
+import PaperCard from "@/components/jalanan/PaperCard";
+import ReceiptItems from "@/components/jalanan/ReceiptItems";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import SloganBand from "@/components/jalanan/SloganBand";
+import SummaryReceipt from "@/components/jalanan/SummaryReceipt";
 import PaymentProofUploader from "@/components/orders/PaymentProofUploader";
 import QrisDownloadButton from "@/components/orders/QrisDownloadButton";
-import { formatRupiah } from "@/lib/adapters";
 import { getCustomerOrder } from "@/lib/orders";
 import { getPaymentSettings } from "@/lib/payment-settings";
 import { getWebsiteSettings } from "@/lib/queries";
+import { formatPosterPrice, productLabel } from "@/lib/showcase";
 import { createCustomerServerClient } from "@/lib/supabase/customer-server";
 import { DEFAULT_WEBSITE_SETTINGS } from "@/lib/website-settings";
 import {
@@ -16,12 +25,37 @@ import {
   SHIPPING_STATUS_LABELS,
   getCourierName,
 } from "@/types/order";
+import type { Order } from "@/types/database";
 import styles from "./payment.module.css";
 
 export const dynamic = "force-dynamic";
 
 interface PaymentPageProps {
   params: Promise<{ orderNumber: string }>;
+}
+
+/** Header graffiti while the customer still has to pay. */
+const PAYMENT_TAGS: Partial<Record<Order["payment_status"], string>> = {
+  pending: "tinggal ini",
+  rejected: "coba lagi",
+};
+
+/** Header graffiti once there is nothing left to pay. */
+const FINAL_TAGS: Record<Order["order_status"], string> = {
+  pending_payment: "lagi dicek",
+  waiting_verification: "lagi dicek",
+  paid: "lunas",
+  processing: "lunas",
+  shipped: "lunas",
+  completed: "lunas",
+  cancelled: "batal",
+};
+
+/** Shown in place of the upload form. */
+function closedMessage(order: Order): string {
+  if (order.order_status === "cancelled") return "Pesanan ini sudah dibatalkan.";
+  if (order.payment_status === "paid") return "Pembayaran sudah diterima.";
+  return "Bukti sudah dikirim. Tinggal nunggu dicek admin.";
 }
 
 export default async function PaymentPage({ params }: PaymentPageProps) {
@@ -49,105 +83,158 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
     order.order_status === "pending_payment" &&
     (order.payment_status === "pending" || order.payment_status === "rejected");
 
-  return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={`container ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand}>{settings.brand_name}</Link>
-          <Link href="/account/orders" className={styles.ordersLink}>Pesanan Saya</Link>
-        </div>
-      </header>
+  const tag = canUploadProof ? PAYMENT_TAGS[order.payment_status] : FINAL_TAGS[order.order_status];
+  const methodDetails =
+    order.payment_method === "dana"
+      ? [
+          { label: "Nomor DANA", value: payment?.dana_number },
+          { label: "Nama akun", value: payment?.dana_account_name },
+        ]
+      : [
+          { label: "Bank", value: payment?.bank_name },
+          { label: "Nomor rekening", value: payment?.bank_account_number },
+          { label: "Nama pemilik", value: payment?.bank_account_holder },
+        ];
 
-      <main className={`container ${styles.main}`}>
-        <div className={styles.title}>
-          <span>Pembayaran manual</span>
-          <h1>Selesaikan Pembayaran</h1>
-          <p>Ikuti petunjuk pembayaran, lalu kirimkan pembayaran untuk diverifikasi.</p>
-        </div>
-
-        <div className={styles.layout}>
-          <section className={styles.paymentCard}>
-            <div className={styles.paymentHeader}>
-              <div><span>Nomor Pesanan</span><strong>{order.order_number}</strong></div>
-              <span className={`${styles.status} ${styles[order.payment_status]}`}>
-                {PAYMENT_STATUS_LABELS[order.payment_status]}
-              </span>
-            </div>
-
-            <div className={styles.amount}>
-              <span>Total Pembayaran</span>
-              <strong>{formatRupiah(order.total)}</strong>
-            </div>
-
-            <div className={styles.method}>
-              <h2>{PAYMENT_METHOD_LABELS[order.payment_method]}</h2>
-              {order.payment_method === "qris" ? (
-                <div className={styles.qrisDetails}>
-                  <strong>{payment?.qris_merchant_name ?? "Informasi tidak tersedia"}</strong>
-                  {payment?.qris_image_url ? (
-                    <>
-                      <div className={styles.qrisImage}>
-                        <Image src={payment.qris_image_url} alt={`QRIS ${payment.qris_merchant_name ?? "Catchus"}`} width={520} height={520} priority />
-                      </div>
-                      <QrisDownloadButton imageUrl={payment.qris_image_url} />
-                    </>
-                  ) : <p>Gambar QRIS tidak tersedia.</p>}
-                  {payment?.qris_description && <p>{payment.qris_description}</p>}
-                </div>
-              ) : order.payment_method === "dana" ? (
-                <dl>
-                  <div><dt>Nomor DANA</dt><dd>{payment?.dana_number ?? "Tidak tersedia"}</dd></div>
-                  <div><dt>Nama Akun</dt><dd>{payment?.dana_account_name ?? "Tidak tersedia"}</dd></div>
-                </dl>
-              ) : (
-                <dl>
-                  <div><dt>Nama Bank</dt><dd>{payment?.bank_name ?? "Tidak tersedia"}</dd></div>
-                  <div><dt>Nomor Rekening</dt><dd>{payment?.bank_account_number ?? "Tidak tersedia"}</dd></div>
-                  <div><dt>Nama Pemilik Rekening</dt><dd>{payment?.bank_account_holder ?? "Tidak tersedia"}</dd></div>
-                </dl>
-              )}
-            </div>
-
-            <div className={styles.instructions}>
-              <h3>Petunjuk Pembayaran</h3>
-              <ol>
-                <li>Bayar tepat sebesar {formatRupiah(order.total)} melalui metode di atas.</li>
-                <li>Simpan bukti pembayaran hingga pembayaran disetujui.</li>
-                <li>Upload bukti pembayaran agar pesanan dapat diverifikasi.</li>
-              </ol>
-            </div>
-
-            <PaymentProofUploader
-              orderId={order.id}
-              canUpload={canUploadProof}
-              hasExistingProof={Boolean(order.payment_proof_url)}
-              initialNotes={order.payment_notes ?? ""}
-              rejectionReason={order.payment_rejection_reason}
+  const method =
+    order.payment_method === "qris" ? (
+      <div className={styles.qris}>
+        <strong className={shared.block}>{payment?.qris_merchant_name ?? "Informasi tidak tersedia"}</strong>
+        {payment?.qris_image_url ? (
+          <>
+            <Image
+              src={payment.qris_image_url}
+              alt={`QRIS ${payment.qris_merchant_name ?? "Catchus"}`}
+              width={520}
+              height={520}
+              priority
             />
-          </section>
+            <QrisDownloadButton imageUrl={payment.qris_image_url} />
+          </>
+        ) : (
+          <p>Gambar QRIS tidak tersedia.</p>
+        )}
+        {payment?.qris_description && <p>{payment.qris_description}</p>}
+      </div>
+    ) : (
+      <dl className={styles.account}>
+        {methodDetails.map((detail) => (
+          <div key={detail.label}>
+            <dt>{detail.label}</dt>
+            <dd className={shared.block}>{detail.value ?? "Tidak tersedia"}</dd>
+          </div>
+        ))}
+      </dl>
+    );
 
-          <aside className={styles.summary}>
-            <h2>Ringkasan Pesanan</h2>
-            <div className={styles.summaryRows}>
-              <div><span>Metode Pembayaran</span><strong>{PAYMENT_METHOD_LABELS[order.payment_method]}</strong></div>
-              <div><span>Status Pesanan</span><strong>{ORDER_STATUS_LABELS[order.order_status]}</strong></div>
-              <div><span>Subtotal</span><strong>{formatRupiah(order.subtotal)}</strong></div>
-              <div><span>Pengiriman</span><strong>{formatRupiah(order.shipping_cost)}</strong></div>
-              {order.voucher_code && <div><span>Voucher ({order.voucher_code})</span><strong>-{formatRupiah(order.discount_amount)}</strong></div>}
-              <div className={styles.total}><span>Total</span><strong>{formatRupiah(order.total)}</strong></div>
+  const summaryRows = [
+    { label: "Nomor pesanan", value: order.order_number },
+    { label: "Status pembayaran", value: PAYMENT_STATUS_LABELS[order.payment_status] },
+    { label: "Status pesanan", value: ORDER_STATUS_LABELS[order.order_status] },
+    { label: "Bayar pakai", value: PAYMENT_METHOD_LABELS[order.payment_method] },
+    { label: "Subtotal", value: formatPosterPrice(order.subtotal) },
+    { label: "Ongkir", value: formatPosterPrice(order.shipping_cost) },
+    ...(order.voucher_code
+      ? [{ label: `Diskon (${order.voucher_code})`, value: `-${formatPosterPrice(order.discount_amount)}` }]
+      : []),
+  ];
+
+  const address = [
+    order.shipping_address,
+    order.shipping_village,
+    order.shipping_district,
+    order.shipping_city,
+    `${order.shipping_province} ${order.shipping_postal_code}`,
+  ].filter(Boolean).join(", ");
+
+  return (
+    <div className={`${shared.page} ${jalananFontVariables}`}>
+      <main>
+        <PageHeader
+          brandName={settings.brand_name}
+          logoUrl={null}
+          title="Pembayaran"
+          titleLines={["Bayar"]}
+          titleSize={[21, 34]}
+          tag={tag ?? null}
+          nav={
+            <header className={shared.nav}>
+              <Link href="/">{settings.brand_name}</Link>
+              <Link href="/account/orders">Pesanan saya</Link>
+            </header>
+          }
+        />
+        <SloganBand />
+        <section className={`${layout.body} ${shared.wall}`}>
+          <div className={layout.layout}>
+            <div className={layout.column}>
+              <PaperCard title={PAYMENT_METHOD_LABELS[order.payment_method]}>
+                {canUploadProof ? (
+                  <>
+                    <p>Bayar tepat segini:</p>
+                    <p className={`${shared.block} ${styles.amount}`}>{formatPosterPrice(order.total)}</p>
+                    {method}
+                    <ol className={styles.steps}>
+                      <li>Bayar tepat {formatPosterPrice(order.total)} lewat cara di atas.</li>
+                      <li>Simpan bukti bayarnya sampai pembayaran disetujui.</li>
+                      <li>Upload buktinya di bawah biar pesanan bisa dicek.</li>
+                    </ol>
+                  </>
+                ) : (
+                  <details className={styles.details}>
+                    <summary>Lihat info pembayaran</summary>
+                    {method}
+                  </details>
+                )}
+              </PaperCard>
+
+              <PaperCard title="Bukti bayar">
+                <PaymentProofUploader
+                  orderId={order.id}
+                  canUpload={canUploadProof}
+                  closedMessage={closedMessage(order)}
+                  hasExistingProof={Boolean(order.payment_proof_url)}
+                  initialNotes={order.payment_notes ?? ""}
+                  rejectionReason={order.payment_rejection_reason}
+                />
+              </PaperCard>
             </div>
-            <div className={styles.shipping}>
-              <h3>Dikirim Kepada</h3>
-              <strong>{order.shipping_full_name}</strong>
-              <p>{order.shipping_address}, {order.shipping_village && `${order.shipping_village}, `}{order.shipping_district && `${order.shipping_district}, `}{order.shipping_city}, {order.shipping_province} {order.shipping_postal_code}</p>
-              <span>{order.shipping_phone}</span>
-              {order.courier_code && (
-                <p>{getCourierName(order)} · {formatRupiah(order.shipping_cost)} · {order.shipping_estimation ?? "Estimasi tidak tersedia"} · {SHIPPING_STATUS_LABELS[order.shipping_status]}</p>
-              )}
-            </div>
-          </aside>
-        </div>
+
+            <SummaryReceipt
+              title="Pesanan"
+              items={
+                <ReceiptItems
+                  items={order.order_items.map((item) => ({
+                    id: item.id,
+                    label: productLabel({ slug: item.product_slug, name: item.product_name }),
+                    name: item.product_name,
+                    image: item.product_image_url ?? "/images/catchus.PNG",
+                    size: item.selected_size,
+                    quantity: item.quantity,
+                    unitPrice: item.unit_price,
+                    subtotal: item.subtotal,
+                  }))}
+                />
+              }
+              rows={summaryRows}
+              total={formatPosterPrice(order.total)}
+            >
+              <div className={styles.shipping}>
+                <h3 className={shared.block}>Dikirim ke</h3>
+                <p><b>{order.shipping_full_name}</b></p>
+                <p>{address}</p>
+                <p>{order.shipping_phone}</p>
+                {order.courier_code && (
+                  <p>
+                    {getCourierName(order)}, {order.shipping_estimation ?? "estimasi tidak tersedia"}. {SHIPPING_STATUS_LABELS[order.shipping_status]}.
+                  </p>
+                )}
+              </div>
+            </SummaryReceipt>
+          </div>
+        </section>
       </main>
+      <SiteFooter settings={settings} />
     </div>
   );
 }

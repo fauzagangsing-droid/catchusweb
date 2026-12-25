@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./QrisDownloadButton.module.css";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import layout from "@/components/jalanan/OrderPage.module.css";
 
 export default function QrisDownloadButton({ imageUrl }: { imageUrl: string }) {
   const [downloading, setDownloading] = useState(false);
@@ -37,12 +38,11 @@ export default function QrisDownloadButton({ imageUrl }: { imageUrl: string }) {
   }
 
   return (
-    <div className={styles.wrapper}>
-      <button type="button" onClick={downloadQris} disabled={downloading}>
-        <i className="ri-download-2-line" aria-hidden="true" />
+    <div>
+      <button type="button" className={layout.smallButton} onClick={downloadQris} disabled={downloading}>
         {downloading ? "Mengunduh..." : "Unduh QRIS"}
       </button>
-      {error && <span role="alert">{error}</span>}
+      {error && <p className={shared.error} role="alert">{error}</p>}
     </div>
   );
 }

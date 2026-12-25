@@ -1,0 +1,46 @@
+/* Products on the receipt, above the amounts. */
+
+.items {
+  max-height: 300px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.items li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 2px dashed var(--black);
+}
+
+.items strong {
+  font-size: 21px;
+}
+
+.items li > span > span {
+  display: block;
+}
+
+.itemImage {
+  position: relative;
+  height: 58px;
+}
+
+.itemImage img {
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .items {
+    max-height: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .items li {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+}

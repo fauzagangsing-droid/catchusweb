@@ -1,16 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import shared from "@/components/jalanan/Jalanan.module.css";
 import Notice from "@/components/jalanan/Notice";
+import order from "@/components/jalanan/OrderPage.module.css";
 import PageHeader from "@/components/jalanan/PageHeader";
+import PaperCard from "@/components/jalanan/PaperCard";
+import ReceiptItems from "@/components/jalanan/ReceiptItems";
 import SloganBand from "@/components/jalanan/SloganBand";
 import SummaryReceipt from "@/components/jalanan/SummaryReceipt";
-import Tape from "@/components/jalanan/Tape";
 import { useCart } from "@/hooks/useCart";
 import { resolveProductImage } from "@/lib/adapters";
 import { calculateCartTotals, getCart, isCartItemAvailable } from "@/lib/cart";
@@ -22,7 +23,6 @@ import {
 import {
   formatPosterPrice,
   formatWeight,
-  framePhoto,
   productLabel,
 } from "@/lib/showcase";
 import type {
@@ -76,37 +76,6 @@ async function requestShippingQuote(
     () => undefined
   );
   return request;
-}
-
-function CheckoutCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className={`${styles.card} ${shared.paper}`} aria-label={title}>
-      <Tape width={110} top={-18} left={40} rotate={-4} />
-      <h2 className={shared.gothic}>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function SummaryItem({ item }: { item: CartItemWithProduct }) {
-  const { product } = item;
-  const price = product?.price ?? 0;
-
-  return (
-    <li>
-      <span className={styles.itemImage}>
-        <Image src={framePhoto(resolveProductImage(product)).image} alt="" fill sizes="58px" />
-      </span>
-      <span>
-        <strong className={shared.block} title={product?.name}>
-          {product ? productLabel(product) : "Produk tidak tersedia"}
-        </strong>
-        {item.selected_size && <span>Ukuran {item.selected_size}</span>}
-        <span>{item.quantity} × {formatPosterPrice(price)}</span>
-      </span>
-      <b>{formatPosterPrice(price * item.quantity)}</b>
-    </li>
-  );
 }
 
 export default function CheckoutClient({
@@ -301,7 +270,7 @@ export default function CheckoutClient({
         }
       />
       <SloganBand />
-      <section className={`${styles.checkout} ${shared.wall}`}>
+      <section className={`${order.body} ${shared.wall}`}>
         {loading ? (
           <Notice text="Memuat checkout..." />
         ) : items.length === 0 ? (
@@ -309,10 +278,10 @@ export default function CheckoutClient({
             <Link href="/shop" className={shared.cta}>Lihat semua barang</Link>
           </Notice>
         ) : (
-          <div className={styles.layout}>
-            <div className={styles.formColumn}>
-              <CheckoutCard title="Alamat">
-                <div className={styles.field}>
+          <div className={order.layout}>
+            <div className={order.column}>
+              <PaperCard title="Alamat">
+                <div className={order.field}>
                   <label htmlFor="checkout-email">Email</label>
                   <input id="checkout-email" value={email} disabled />
                 </div>
@@ -324,17 +293,17 @@ export default function CheckoutClient({
                   onSelect={setSelectedAddressId}
                   onAddressesChange={handleAddressesChange}
                 />
-              </CheckoutCard>
+              </PaperCard>
 
-              <CheckoutCard title="Kurir">
+              <PaperCard title="Kurir">
                 {!selectedAddress ? (
                   <p>Pilih alamat dulu, baru ongkirnya muncul.</p>
                 ) : loadingShipping ? (
                   <p role="status">Menghitung ongkir...</p>
                 ) : shippingError ? (
-                  <div role="alert">
+                  <div className={styles.retry} role="alert">
                     <p className={shared.error}>{shippingError}</p>
-                    <button type="button" className={styles.smallButton} onClick={() => {
+                    <button type="button" className={order.smallButton} onClick={() => {
                       quoteRequests.delete(
                         `${selectedAddress.id}:${selectedAddress.village_code}:${totals.totalWeight.toFixed(3)}`
                       );
@@ -359,9 +328,9 @@ export default function CheckoutClient({
                     </label>
                   ))
                 )}
-              </CheckoutCard>
+              </PaperCard>
 
-              <CheckoutCard title="Bayar pakai">
+              <PaperCard title="Bayar pakai">
                 <p>Bayarnya manual, setelah pesanan dibuat.</p>
                 {paymentChoices.map((choice) => (
                   <label className={styles.choice} key={choice.value}>
@@ -379,32 +348,43 @@ export default function CheckoutClient({
                     </span>
                   </label>
                 ))}
-              </CheckoutCard>
+              </PaperCard>
 
-              <CheckoutCard title="Voucher">
+              <PaperCard title="Voucher">
                 <div className={styles.voucherRow}>
-                  <input
-                    aria-label="Kode voucher"
-                    value={voucherInput}
-                    onChange={(event) => { setVoucherInput(event.target.value.toUpperCase()); setVoucher(null); setVoucherError(null); }}
-                    placeholder="KODE VOUCHER"
-                    disabled={validatingVoucher || submitting}
-                  />
-                  <button type="button" className={styles.smallButton} onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>
+                  <div className={order.field}>
+                    <input
+                      aria-label="Kode voucher"
+                      value={voucherInput}
+                      onChange={(event) => { setVoucherInput(event.target.value.toUpperCase()); setVoucher(null); setVoucherError(null); }}
+                      placeholder="KODE VOUCHER"
+                      disabled={validatingVoucher || submitting}
+                    />
+                  </div>
+                  <button type="button" className={order.smallButton} onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>
                     {validatingVoucher ? "Memeriksa..." : "Pakai"}
                   </button>
                 </div>
                 {voucherError && <p className={shared.error} role="alert">{voucherError}</p>}
                 {voucher && <p><b>{voucher.code} kepakai: -{formatPosterPrice(voucher.discount)}</b></p>}
-              </CheckoutCard>
+              </PaperCard>
             </div>
 
             <SummaryReceipt
               title="Pesanan"
               items={
-                <ul className={styles.items}>
-                  {items.map((item) => <SummaryItem key={item.id} item={item} />)}
-                </ul>
+                <ReceiptItems
+                  items={items.map(({ id, product, selected_size, quantity }) => ({
+                    id,
+                    label: product ? productLabel(product) : "Produk tidak tersedia",
+                    name: product?.name,
+                    image: resolveProductImage(product),
+                    size: selected_size,
+                    quantity,
+                    unitPrice: product?.price ?? 0,
+                    subtotal: (product?.price ?? 0) * quantity,
+                  }))}
+                />
               }
               rows={summaryRows}
               total={formatPosterPrice(total)}
@@ -412,7 +392,7 @@ export default function CheckoutClient({
               {error && <p className={shared.error} role="alert">{error}</p>}
               {hasUnavailableItems ? (
                 <p className={shared.error}>
-                  Ada barang yang stoknya kurang. <Link href="/cart" className={styles.inlineLink}>Beresin di keranjang</Link>
+                  Ada barang yang stoknya kurang. <Link href="/cart" className={order.inlineLink}>Beresin di keranjang</Link>
                 </p>
               ) : (
                 missingStep && <p>{missingStep}</p>
@@ -429,7 +409,7 @@ export default function CheckoutClient({
           </div>
         )}
       </section>
-      {toast && <div className={styles.toast} role="status">{toast}</div>}
+      {toast && <div className={order.toast} role="status">{toast}</div>}
     </main>
   );
 }

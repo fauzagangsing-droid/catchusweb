@@ -1,36 +1,5 @@
-/* Checkout in the "poster jalanan" look. Used together with the shared classes
-   in components/jalanan/Jalanan.module.css, inside its .page wrapper. */
-
-.checkout {
-  position: relative;
-  min-height: 60vh;
-  padding: 90px 4vw 130px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
-  gap: 4vw;
-  align-items: start;
-}
-
-.formColumn {
-  display: grid;
-  gap: 44px;
-}
-
-.card {
-  position: relative;
-  display: grid;
-  gap: 14px;
-  padding: 34px 28px 28px;
-  box-shadow: 0 8px 18px #0008;
-}
-
-.card h2 {
-  padding: 4px 0 12px;
-  font-size: 64px;
-}
+/* Checkout form in the "poster jalanan" look. The page layout, fields and
+   buttons are in components/jalanan/OrderPage.module.css. */
 
 /* ---------- Choices: address, courier, payment ---------- */
 
@@ -139,46 +108,6 @@
   gap: 16px;
 }
 
-.field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.field label {
-  font-weight: 700;
-}
-
-.field input,
-.field select,
-.field textarea,
-.voucherRow input {
-  width: 100%;
-  min-width: 0;
-  min-height: 54px;
-  padding: 0 14px;
-  border: 3px solid var(--black);
-  border-radius: 0;
-  background: #fff;
-  color: var(--black);
-  font-size: 17px;
-}
-
-.field textarea {
-  padding-block: 12px;
-  resize: vertical;
-}
-
-.field input:disabled,
-.field select:disabled,
-.field textarea:disabled,
-.voucherRow input:disabled {
-  border-color: #0f0f0f80;
-  background: transparent;
-  color: #0f0f0fb0;
-  opacity: 1;
-}
-
 .defaultCheck {
   display: flex;
   align-items: center;
@@ -203,119 +132,14 @@
   text-transform: uppercase;
 }
 
-.card .smallButton {
-  width: fit-content;
-  min-height: 54px;
-  padding: 0 22px;
-  border: 0;
-  background: var(--black);
-  color: #fff;
-  font: 400 21px/1 var(--block);
-  text-transform: uppercase;
-}
-
-.card .smallButton:hover:not(:disabled) {
-  background: var(--red);
-}
-
-.card .smallButton:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.card div > .smallButton {
-  margin-top: 12px;
-}
-
-.card .voucherRow > .smallButton {
-  margin-top: 0;
-}
-
-.card .textButton {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-size: 16px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.card .textButton:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.checkout .inlineLink {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ---------- Items on the receipt ---------- */
-
-.items {
-  max-height: 300px;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.items li {
+.retry {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 2px dashed var(--black);
-}
-
-.items strong {
-  font-size: 21px;
-}
-
-.items li > span > span {
-  display: block;
-}
-
-.itemImage {
-  position: relative;
-  height: 58px;
-}
-
-.itemImage img {
-  object-fit: contain;
-}
-
-.toast {
-  position: fixed;
-  z-index: 30;
-  right: 24px;
-  bottom: 24px;
-  padding: 16px 22px;
-  border: 4px solid #fff;
-  background: var(--black);
-  color: #fff;
-  font: 400 21px/1.1 var(--block);
-  text-transform: uppercase;
 }
 
 /* ---------- Narrow ---------- */
 
-@media (max-width: 1000px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-  }
-}
-
 @media (max-width: 760px) {
-  .checkout {
-    padding: 74px 5vw 100px;
-  }
-
-  .card {
-    padding: 30px 16px 20px;
-  }
-
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -326,21 +150,5 @@
 
   .choice > .addressActions {
     grid-column: 2 / 4;
-  }
-
-  .items {
-    max-height: none;
-  }
-
-  .toast {
-    right: 5vw;
-    left: 5vw;
-  }
-}
-
-@media (max-width: 360px) {
-  .items li {
-    grid-template-columns: 42px minmax(0, 1fr) auto;
-    gap: 8px;
   }
 }
