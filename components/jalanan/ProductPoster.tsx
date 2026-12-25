@@ -19,7 +19,7 @@ interface ProductPosterProps {
 }
 
 function Stage({ showcase }: { showcase: ProductPageShowcase }) {
-  const { product, headline, headlineSize, model, isCutout, tag } = showcase;
+  const { product, headline, headlineSize, model, tag } = showcase;
   const headlineStyle = {
     "--size": `${headlineSize[0]}vw`,
     "--size-narrow": `${headlineSize[1]}vw`,
@@ -39,8 +39,8 @@ function Stage({ showcase }: { showcase: ProductPageShowcase }) {
           <Image src={model.src} alt={model.alt} className={styles.figure} sizes={FIGURE_SIZES} priority />
         </>
       ) : (
-        <div className={`${styles.figure} ${isCutout ? "" : styles.framed}`}>
-          {!isCutout && <Tape top={-28} left="50%" rotate={-4} />}
+        <div className={`${styles.figure} ${product.isCutout ? "" : styles.framed}`}>
+          {!product.isCutout && <Tape top={-28} left="50%" rotate={-4} />}
           <ProductPhoto product={product} sizes={FIGURE_SIZES} priority />
         </div>
       )}

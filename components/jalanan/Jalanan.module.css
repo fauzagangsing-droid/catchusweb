@@ -240,6 +240,12 @@ body:has(.page) {
   position: relative;
 }
 
+.framedPhoto {
+  outline: 8px solid #fff;
+  outline-offset: -8px;
+  background: #fff;
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -908,6 +914,11 @@ body:has(.page) {
 
 .flyerImage > img {
   object-fit: contain;
+}
+
+/* Lets the paper show through the white background of a photo. */
+.flyerImage > .flyerPhotoOnWhite {
+  mix-blend-mode: multiply;
 }
 
 .flyerImage > .flyerCross {

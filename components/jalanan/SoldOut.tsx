@@ -19,7 +19,14 @@ function Flyer({ soldOut }: { soldOut: SoldOutShowcase }) {
         {restockHref && "Sobek satu, chat WhatsApp, kami kabari kalau restock."}
       </p>
       <span className={styles.flyerImage} style={{ aspectRatio: 851 / 776 }}>
-        <Image src={crossedOut.image} alt={crossedOut.name} fill sizes="(max-width: 760px) 60vw, 28vw" style={{ scale: crossedOut.imageZoom }} />
+        <Image
+          src={crossedOut.image}
+          alt={crossedOut.name}
+          fill
+          sizes="(max-width: 760px) 60vw, 28vw"
+          className={crossedOut.isCutout ? undefined : styles.flyerPhotoOnWhite}
+          style={{ scale: crossedOut.imageZoom }}
+        />
         <Image src={cross} alt="" className={styles.flyerCross} sizes="25vw" />
       </span>
       {restockHref && (

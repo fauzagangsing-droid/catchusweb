@@ -9,10 +9,12 @@ interface ProductPhotoProps {
   priority?: boolean;
 }
 
-/** Store photo without a frame, cropped to the shape set for the product. */
+/** Store photo, cropped to the shape set for it. Only cut-outs go without a frame. */
 export default function ProductPhoto({ product, sizes, className = "", priority }: ProductPhotoProps) {
   return (
-    <div className={`${styles.productPhoto} ${className}`} style={{ aspectRatio: product.imageRatio }}>
+    <div
+      className={`${styles.productPhoto} ${product.isCutout ? "" : styles.framedPhoto} ${className}`}
+      style={{ aspectRatio: product.imageRatio }}>
       <Image
         src={product.image}
         alt={product.name}

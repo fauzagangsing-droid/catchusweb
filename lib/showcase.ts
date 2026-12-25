@@ -24,10 +24,6 @@ interface ProductDisplay {
   label: string;
   /** Extra line on the poster, shown when there are no sizes to list. */
   info?: string;
-  /** Width divided by height of the poster picture. */
-  ratio?: number;
-  /** Enlarges photos that have a wide empty margin around the product. */
-  zoom?: number;
   color?: PosterColor;
   /** Selling line on the product page while there is no short description. */
   note?: string;
@@ -39,8 +35,6 @@ interface ProductDisplay {
   model?: ShowcaseArt;
   /** Extra picture taped to the product page. */
   extraPhoto?: ShowcaseArt;
-  /** The store photo has a transparent background and needs no frame. */
-  cutout?: boolean;
   /** Graffiti next to the product. Low or empty stock replaces it. */
   tag?: string;
 }
@@ -54,7 +48,6 @@ const GREAT_PROGRESS = "Catchus-club-the-great-progress-tshirt";
 const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   [RULER]: {
     label: "Ruler tee",
-    ratio: 804 / 628,
     color: "red",
     note: "Boxy, hitam pekat. Cotton 16s 100%, sablon plastisol yang nggak bikin gerah.",
     headline: ["F*ck", "the", "ruler"],
@@ -65,31 +58,51 @@ const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   [HOODIE]: {
     label: "Hoodie",
     info: "330 GSM, oversize",
-    ratio: 763 / 774,
     color: "paper",
     note: "Oversize, fleece 330 GSM.",
     headline: ["Hoo", "die"],
     headlineSize: [33, 60],
     extraPhoto: { src: detailPhoto, alt: "Punggung hoodie Catchus dari balik jeruji" },
-    cutout: true,
     tag: "oversize",
   },
   [BEANIE]: {
     label: "Beanie",
-    ratio: 713 / 624,
-    zoom: 1.5,
     color: "blue",
     note: "Beanie rajut hitam, logo Inverted Cross di depan.",
     headline: ["Bea", "nie"],
     headlineSize: [33, 62],
-    cutout: true,
   },
   [CUC_CHROME]: {
     label: "C.U.C CHROME",
     model: { src: cucModel, alt: "Model pakai kaos C.U.C CHROME" },
     tag: "boxy fit",
   },
-  [GREAT_PROGRESS]: { label: "The Great Progress", zoom: 1.12 },
+  [GREAT_PROGRESS]: { label: "The Great Progress" },
+};
+
+interface PhotoFraming {
+  /** The same photo without its background. */
+  cutout?: string;
+  /** Width divided by height of the visible picture. */
+  ratio?: number;
+  /** Enlarges photos that have a wide empty margin around the product. */
+  zoom?: number;
+}
+
+/**
+ * Framing per photo, by file name. It belongs to the photo and not to the
+ * product, so a new photo uploaded in the admin is never shown with it.
+ */
+const PHOTO_FRAMING: Record<string, PhotoFraming> = {
+  // Ruler tee, uploaded on a white background.
+  "d1fbe2de-a251-4ae3-be27-8849fe4e4de7.webp": {
+    cutout: "/jalanan/produk-ruler.webp",
+    ratio: 804 / 628,
+  },
+  // Hoodie, already transparent.
+  "4d88defa-5a7f-4cd1-b483-606535093030.png": { ratio: 763 / 774, zoom: 1.45 },
+  "beanie.png": { ratio: 713 / 624, zoom: 1.5 },
+  "baju4.png": { zoom: 1.12 },
 };
 
 /** The model in the hero poster wears this product. */
@@ -144,6 +157,8 @@ export interface ShowcaseProduct {
   image: string;
   imageRatio: number;
   imageZoom: number;
+  /** The picture has no background and can lie directly on a poster. */
+  isCutout: boolean;
   price: string;
   priceTag: string;
   color: PosterColor | null;
@@ -219,6 +234,17 @@ export function whatsappHref(
   return `https://wa.me/${phone}${query}`;
 }
 
+function framePhoto(url: string) {
+  const framing = PHOTO_FRAMING[url.slice(url.lastIndexOf("/") + 1)];
+  return {
+    image: framing?.cutout ?? url,
+    imageRatio: framing?.ratio ?? 1,
+    imageZoom: framing?.zoom ?? 1,
+    // The catalogue pictures that ship with the site are all transparent.
+    isCutout: Boolean(framing) || url.startsWith("/images/"),
+  };
+}
+
 function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
   const display = PRODUCT_DISPLAY[product.slug];
   const sizes = product.product_size_inventory
@@ -245,9 +271,7 @@ function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
     href: `/product/${product.slug}`,
     name: product.name,
     label: productLabel(product),
-    image: resolveProductImage(product),
-    imageRatio: display?.ratio ?? 1,
-    imageZoom: display?.zoom ?? 1,
+    ...framePhoto(resolveProductImage(product)),
     price: formatPosterPrice(product.price),
     priceTag: formatPriceTag(product.price),
     color: display?.color ?? null,
@@ -341,7 +365,6 @@ export interface ProductPageShowcase {
   headlineSize: [wide: number, narrow: number];
   model: ShowcaseArt | null;
   extraPhoto: ShowcaseArt | null;
-  isCutout: boolean;
   note: string | null;
   tag: string;
   /** Previous price and discount, while the product is on sale. */
@@ -425,8 +448,6 @@ export function buildProductPageShowcase(
     headlineSize: display?.headlineSize ?? fitHeadline(headline),
     model: display?.model ?? null,
     extraPhoto: display?.extraPhoto ?? null,
-    // The catalogue pictures that ship with the site are all transparent.
-    isCutout: display?.cutout ?? product.image.startsWith("/images/"),
     // Several products repeat their own name as the short description.
     note: summary && summary !== current.name ? summary : display?.note ?? null,
     tag: resolveTag(product, display?.tag),
