@@ -1,6 +1,6 @@
 import { UNVERIFIED_EMAIL_MESSAGE } from "@/lib/customer-auth";
 
-/** Texts that the auth helpers and the reset API give in English. */
+/** Texts that the auth helpers and the account APIs give in English. */
 const TRANSLATIONS: Record<string, string> = {
   [UNVERIFIED_EMAIL_MESSAGE]:
     "Email ini belum diverifikasi.\n\nLink verifikasi baru sudah dikirim. Buka link itu dulu, baru masuk lagi.",
@@ -19,6 +19,10 @@ const TRANSLATIONS: Record<string, string> = {
   "Invalid password reset request.": "Permintaan ganti sandi nggak valid.",
   "This reset link has expired or is invalid.": "Link ganti sandi ini sudah nggak berlaku.",
   "Unable to update your password.": "Sandi gagal diganti. Coba lagi.",
+  "Invalid account deletion request.": "Permintaan hapus akun nggak valid.",
+  "Your session has expired. Please sign in again.": "Sesi sudah habis. Masuk lagi dulu.",
+  "Unable to delete your account right now.": "Akun gagal dihapus. Coba lagi nanti.",
+  "Account deletion is not configured.": "Hapus akun lagi nggak tersedia.",
 };
 
 /** The Indonesian text of a known message. Other messages stay as they are. */

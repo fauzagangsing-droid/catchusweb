@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import AuthStatus from "@/components/auth/AuthStatus";
+import PasswordInput from "@/components/auth/PasswordInput";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import { friendlyAuthError, validatePassword } from "@/lib/customer-auth";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Account.module.css";
@@ -15,16 +19,16 @@ export default function ChangePasswordForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!currentPassword) {
-      setMessage({ type: "error", text: "Enter your current password." });
+      setMessage({ type: "error", text: "Isi sandi sekarang dulu." });
       return;
     }
     const passwordResult = validatePassword(newPassword);
     if (!passwordResult.valid) {
-      setMessage({ type: "error", text: passwordResult.message ?? "Choose a stronger password." });
+      setMessage({ type: "error", text: passwordResult.message ?? "Pakai sandi yang lebih kuat." });
       return;
     }
     if (newPassword !== confirmation) {
-      setMessage({ type: "error", text: "New passwords do not match." });
+      setMessage({ type: "error", text: "Ulangi sandinya, belum sama." });
       return;
     }
 
@@ -41,22 +45,45 @@ export default function ChangePasswordForm() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");
-      setMessage({ type: "success", text: "Password changed successfully." });
+      setMessage({ type: "success", text: "Sandi sudah diganti." });
     }
     setLoading(false);
   }
 
   return (
-    <section className={styles.card}>
-      <h2>Change Password</h2>
-      <p className={styles.cardIntro}>Use a unique password you do not use elsewhere.</p>
+    <PaperCard title="Ganti sandi">
       <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}><label htmlFor="current-password">Current Password</label><input id="current-password" type="password" className={styles.input} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" disabled={loading} required /></div>
-        <div className={styles.field}><label htmlFor="new-password">New Password</label><input id="new-password" type="password" className={styles.input} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" disabled={loading} required /></div>
-        <div className={styles.field}><label htmlFor="confirm-new-password">Confirm New Password</label><input id="confirm-new-password" type="password" className={styles.input} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" disabled={loading} required /></div>
-        {message && <div className={`${styles.message} ${styles[message.type]}`} role={message.type === "error" ? "alert" : "status"}>{message.text}</div>}
-        <button type="submit" className={styles.button} disabled={loading}>{loading ? "Updating..." : "Change Password"}</button>
+        <PasswordInput
+          id="current-password"
+          name="current-password"
+          label="Sandi sekarang"
+          value={currentPassword}
+          onChange={setCurrentPassword}
+          autoComplete="current-password"
+          disabled={loading}
+        />
+        <PasswordInput
+          id="new-password"
+          name="new-password"
+          label="Sandi baru"
+          value={newPassword}
+          onChange={setNewPassword}
+          autoComplete="new-password"
+          disabled={loading}
+          helper="Minimal 8 karakter, ada huruf besar, huruf kecil, angka, dan simbol."
+        />
+        <PasswordInput
+          id="confirm-new-password"
+          name="confirm-new-password"
+          label="Ulangi sandi baru"
+          value={confirmation}
+          onChange={setConfirmation}
+          autoComplete="new-password"
+          disabled={loading}
+        />
+        {message && <AuthStatus message={message.text} type={message.type} />}
+        <button type="submit" className={shared.cta} disabled={loading}>{loading ? "Mengganti..." : "Ganti sandi"}</button>
       </form>
-    </section>
+    </PaperCard>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import AuthStatus from "@/components/auth/AuthStatus";
 import { detectImageFileMime, imageExtension } from "@/lib/image-signature";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Account.module.css";
@@ -16,23 +17,23 @@ interface AvatarUploaderProps {
 export default function AvatarUploader({ userId, onAvatarChange }: AvatarUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!allowedTypes.has(file.type)) {
-      setMessage("Use a JPEG, PNG, or WebP image.");
+      setMessage({ type: "error", text: "Pakai gambar JPG, PNG, atau WEBP." });
       return;
     }
     if (file.size > maxAvatarBytes) {
-      setMessage("Avatar must be 2 MB or smaller.");
+      setMessage({ type: "error", text: "Ukuran foto maksimal 2 MB." });
       return;
     }
 
     const detectedMime = await detectImageFileMime(file);
     if (!detectedMime || detectedMime !== file.type) {
-      setMessage("The file contents do not match a supported image format.");
+      setMessage({ type: "error", text: "Isi file ini bukan gambar yang didukung." });
       return;
     }
 
@@ -50,7 +51,7 @@ export default function AvatarUploader({ userId, onAvatarChange }: AvatarUploade
       upsert: false,
     });
     if (uploadError) {
-      setMessage("Unable to upload this avatar. Please try again.");
+      setMessage({ type: "error", text: "Foto gagal diunggah. Coba lagi." });
       setLoading(false);
       return;
     }
@@ -63,10 +64,10 @@ export default function AvatarUploader({ userId, onAvatarChange }: AvatarUploade
 
     if (profileError) {
       await supabase.storage.from("avatars").remove([path]);
-      setMessage("Avatar uploaded but could not be saved to your profile.");
+      setMessage({ type: "error", text: "Foto terunggah, tapi gagal disimpan ke profil." });
     } else {
       onAvatarChange(publicData.publicUrl);
-      setMessage("Avatar updated successfully.");
+      setMessage({ type: "success", text: "Foto sudah diganti." });
     }
     setLoading(false);
     if (inputRef.current) inputRef.current.value = "";
@@ -74,12 +75,11 @@ export default function AvatarUploader({ userId, onAvatarChange }: AvatarUploade
 
   return (
     <>
-      <label className={styles.uploadLabel}>
-        <i className={loading ? "ri-loader-4-line" : "ri-camera-line"} />
-        {loading ? "Uploading..." : "Change Avatar"}
+      <label className={styles.upload}>
+        {loading ? "Mengunggah..." : "Ganti foto"}
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} disabled={loading} />
       </label>
-      {message && <p className={`${styles.message} ${message.includes("successfully") ? styles.success : styles.error}`} role="status">{message}</p>}
+      {message && <AuthStatus message={message.text} type={message.type} />}
     </>
   );
 }

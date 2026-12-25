@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import AuthStatus from "@/components/auth/AuthStatus";
+import fields from "@/components/jalanan/Form.module.css";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Account.module.css";
 
@@ -20,7 +24,7 @@ export default function ProfileForm({ userId, email, initialFullName, onNameChan
     event.preventDefault();
     const name = fullName.trim();
     if (name.length < 2 || name.length > 100) {
-      setMessage({ type: "error", text: "Full name must be between 2 and 100 characters." });
+      setMessage({ type: "error", text: "Nama harus 2 sampai 100 karakter." });
       return;
     }
     setLoading(true);
@@ -31,31 +35,29 @@ export default function ProfileForm({ userId, email, initialFullName, onNameChan
       { onConflict: "id" }
     );
     if (error) {
-      setMessage({ type: "error", text: "Unable to update your profile." });
+      setMessage({ type: "error", text: "Profil gagal disimpan. Coba lagi." });
     } else {
       await supabase.auth.updateUser({ data: { full_name: name } });
       onNameChange(name);
-      setMessage({ type: "success", text: "Profile updated successfully." });
+      setMessage({ type: "success", text: "Profil sudah disimpan." });
     }
     setLoading(false);
   }
 
   return (
-    <section className={styles.card}>
-      <h2>Profile Information</h2>
-      <p className={styles.cardIntro}>Update the name associated with your customer account.</p>
+    <PaperCard title="Profil">
       <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
+        <div className={fields.field}>
           <label htmlFor="account-email">Email</label>
-          <input id="account-email" className={styles.input} value={email} disabled readOnly />
+          <input id="account-email" value={email} disabled readOnly />
         </div>
-        <div className={styles.field}>
-          <label htmlFor="account-name">Full Name</label>
-          <input id="account-name" className={styles.input} value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" disabled={loading} required />
+        <div className={fields.field}>
+          <label htmlFor="account-name">Nama lengkap</label>
+          <input id="account-name" value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" disabled={loading} required />
         </div>
-        {message && <div className={`${styles.message} ${styles[message.type]}`} role={message.type === "error" ? "alert" : "status"}>{message.text}</div>}
-        <button type="submit" className={styles.button} disabled={loading}>{loading ? "Saving..." : "Save Profile"}</button>
+        {message && <AuthStatus message={message.text} type={message.type} />}
+        <button type="submit" className={shared.cta} disabled={loading}>{loading ? "Menyimpan..." : "Simpan profil"}</button>
       </form>
-    </section>
+    </PaperCard>
   );
 }

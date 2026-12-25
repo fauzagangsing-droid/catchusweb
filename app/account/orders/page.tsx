@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
 import CustomerOrders from "@/components/orders/CustomerOrders";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import CartDrawerProvider from "@/components/jalanan/CartDrawerProvider";
+import styles from "@/components/jalanan/Jalanan.module.css";
+import layout from "@/components/jalanan/OrderPage.module.css";
+import PageHeader from "@/components/jalanan/PageHeader";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import SloganBand from "@/components/jalanan/SloganBand";
 import { getCustomerOrders } from "@/lib/orders";
 import { getWebsiteSettings } from "@/lib/queries";
 import { createCustomerServerClient } from "@/lib/supabase/customer-server";
@@ -24,10 +29,24 @@ export default async function CustomerOrdersPage() {
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
 
   return (
-    <div>
-      <Navbar brandName={settings.brand_name} logoUrl={settings.logo_url} />
-      <CustomerOrders orders={ordersResult.data} error={ordersResult.error} />
-      <Footer settings={settings} />
+    <div className={`${styles.page} ${jalananFontVariables}`}>
+      <CartDrawerProvider>
+        <main>
+          <PageHeader
+            brandName={settings.brand_name}
+            logoUrl={settings.logo_url}
+            title="Pesanan"
+            titleLines={["Pesanan"]}
+            titleSize={[18, 25]}
+            tag={ordersResult.data.length > 0 ? `${ordersResult.data.length} order` : null}
+          />
+          <SloganBand />
+          <section className={`${layout.body} ${styles.wall}`}>
+            <CustomerOrders orders={ordersResult.data} error={ordersResult.error} />
+          </section>
+        </main>
+        <SiteFooter settings={settings} />
+      </CartDrawerProvider>
     </div>
   );
 }

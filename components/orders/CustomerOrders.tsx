@@ -1,6 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import { formatRupiah } from "@/lib/adapters";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import Notice from "@/components/jalanan/Notice";
+import ReceiptItems from "@/components/jalanan/ReceiptItems";
+import Tape from "@/components/jalanan/Tape";
+import { formatPosterPrice, productLabel } from "@/lib/showcase";
 import type { OrderWithItems } from "@/types/database";
 import {
   ORDER_STATUS_LABELS,
@@ -11,88 +14,127 @@ import {
 } from "@/types/order";
 import styles from "./CustomerOrders.module.css";
 
+const ORDER_DATE = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+});
+
 interface CustomerOrdersProps {
   orders: OrderWithItems[];
   error: string | null;
 }
 
-export default function CustomerOrders({ orders, error }: CustomerOrdersProps) {
+function OrderCard({ order }: { order: OrderWithItems }) {
+  const needsPayment = order.order_status === "pending_payment";
+  const orderStatus = ORDER_STATUS_LABELS[order.order_status];
+  const paymentStatus = PAYMENT_STATUS_LABELS[order.payment_status];
+
+  const rows = [
+    { label: "Bayar pakai", value: PAYMENT_METHOD_LABELS[order.payment_method] },
+    ...(order.voucher_code
+      ? [{ label: `Diskon (${order.voucher_code})`, value: `-${formatPosterPrice(order.discount_amount)}` }]
+      : []),
+  ];
+  if (order.courier_code || order.shipping_courier) {
+    rows.push(
+      { label: "Kurir", value: getCourierName(order) },
+      { label: "Ongkir", value: formatPosterPrice(order.shipping_cost) },
+      { label: "Estimasi", value: order.shipping_estimation ?? "Tidak tersedia" },
+      { label: "Pengiriman", value: SHIPPING_STATUS_LABELS[order.shipping_status] }
+    );
+    if (order.tracking_number) rows.push({ label: "Nomor resi", value: order.tracking_number });
+  }
+
+  const address = [
+    order.shipping_address,
+    order.shipping_village,
+    order.shipping_district,
+    order.shipping_city,
+    `${order.shipping_province} ${order.shipping_postal_code}`,
+  ].filter(Boolean).join(", ");
+
   return (
-    <main className={`container ${styles.main}`}>
-      <div className={styles.header}>
-        <div><span>Riwayat pesanan</span><h1>Pesanan Saya</h1><p>Pantau status pembayaran dan pengiriman setiap pesanan.</p></div>
-        <Link href="/account">Kembali ke Akun</Link>
+    <article className={`${styles.order} ${shared.paper}`}>
+      <Tape width={110} top={-18} left={40} rotate={-4} />
+      <header>
+        <div>
+          <h2 className={shared.block}>{order.order_number}</h2>
+          <p>{ORDER_DATE.format(new Date(order.created_at))} WIB</p>
+        </div>
+        <p className={styles.statuses}>
+          {paymentStatus !== orderStatus && (
+            <span className={order.payment_status === "rejected" ? styles.open : undefined}>{paymentStatus}</span>
+          )}
+          <span className={needsPayment ? styles.open : undefined}>{orderStatus}</span>
+        </p>
+      </header>
+
+      <div className={styles.columns}>
+        <div>
+          <ReceiptItems
+            items={order.order_items.map((item) => ({
+              id: item.id,
+              label: productLabel({ slug: item.product_slug, name: item.product_name }),
+              name: item.product_name,
+              image: item.product_image_url ?? "/images/catchus.PNG",
+              size: item.selected_size,
+              quantity: item.quantity,
+              unitPrice: item.unit_price,
+              subtotal: item.subtotal,
+            }))}
+          />
+          <p className={styles.total}>
+            Total <b className={shared.block}>{formatPosterPrice(order.total)}</b>
+          </p>
+        </div>
+        <div>
+          <dl>
+            {rows.map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.address}>
+            Dikirim ke <b>{order.shipping_full_name}</b><br />
+            {address}
+          </p>
+        </div>
       </div>
 
-      {error && <div className={styles.error} role="alert">Riwayat pesanan tidak dapat dimuat.</div>}
+      <Link
+        href={`/payment/${order.order_number}`}
+        className={`${shared.cta} ${needsPayment ? "" : styles.quiet}`}
+      >
+        {needsPayment ? "Lanjut bayar" : "Lihat detail"}
+      </Link>
+    </article>
+  );
+}
 
-      {orders.length === 0 ? (
-        <section className={styles.empty}>
-          <i className="ri-file-list-3-line" aria-hidden="true" />
-          <h2>Belum ada pesanan</h2>
-          <p>Pesanan yang telah dibuat akan muncul di sini.</p>
-          <Link href="/#produk">Lanjut Belanja</Link>
-        </section>
-      ) : (
-        <div className={styles.list}>
-          {orders.map((order) => (
-            <article className={styles.order} key={order.id}>
-              <div className={styles.orderHeader}>
-                <div><span>Nomor Pesanan</span><strong>{order.order_number}</strong><small>{new Date(order.created_at).toLocaleString("id-ID")}</small></div>
-                <div className={styles.badges}>
-                  <span className={styles[order.payment_status]}>{PAYMENT_STATUS_LABELS[order.payment_status]}</span>
-                  <span className={styles[order.order_status]}>{ORDER_STATUS_LABELS[order.order_status]}</span>
-                </div>
-              </div>
+export default function CustomerOrders({ orders, error }: CustomerOrdersProps) {
+  if (error) {
+    return (
+      <Notice text="Riwayat pesanan nggak bisa dimuat.">
+        <a href="/account/orders" className={shared.cta}>Coba lagi</a>
+      </Notice>
+    );
+  }
 
-              <div className={styles.products}>
-                {order.order_items.map((item) => (
-                  <div className={styles.product} key={item.id}>
-                    <div className={styles.image}>
-                      <Image src={item.product_image_url ?? "/images/catchus.PNG"} alt={item.product_name} fill sizes="64px" />
-                    </div>
-                    <div>
-                      <strong>{item.product_name}</strong>
-                      {item.selected_size && <span>Ukuran: {item.selected_size}</span>}
-                      <span>{item.quantity} × {formatRupiah(item.unit_price)}</span>
-                    </div>
-                    <b>{formatRupiah(item.subtotal)}</b>
-                  </div>
-                ))}
-              </div>
+  if (orders.length === 0) {
+    return (
+      <Notice text="Belum ada pesanan.">
+        <Link href="/shop" className={shared.cta}>Lihat semua barang</Link>
+      </Notice>
+    );
+  }
 
-              <div className={styles.details}>
-                <div><span>Pembayaran</span><strong>{PAYMENT_METHOD_LABELS[order.payment_method]}</strong></div>
-                <div><span>Dikirim ke</span><strong>{order.shipping_city}, {order.shipping_province}</strong></div>
-                <div><span>Total</span><strong>{formatRupiah(order.total)}</strong></div>
-                {order.voucher_code && <div><span>Voucher</span><strong>{order.voucher_code} (-{formatRupiah(order.discount_amount)})</strong></div>}
-                <Link href={`/payment/${order.order_number}`}>
-                  {order.order_status === "pending_payment" ? "Lanjutkan Pembayaran" : "Lihat Detail Pembayaran"}
-                </Link>
-              </div>
-
-              {(order.courier_code || order.shipping_courier) && (
-                <section className={styles.shipping}>
-                  <div className={styles.shippingTitle}>
-                    <i className="ri-truck-line" aria-hidden="true" />
-                    <h3>Pengiriman</h3>
-                  </div>
-                  <dl>
-                    <div><dt>Alamat Pengiriman</dt><dd>{order.shipping_full_name}<br />{order.shipping_address}<br />{order.shipping_village && `${order.shipping_village}, `}{order.shipping_district && `${order.shipping_district}, `}{order.shipping_city}, {order.shipping_province} {order.shipping_postal_code}</dd></div>
-                    <div><dt>Kurir</dt><dd>{getCourierName(order)}</dd></div>
-                    <div><dt>Biaya Pengiriman</dt><dd>{formatRupiah(order.shipping_cost)}</dd></div>
-                    <div><dt>Estimasi</dt><dd>{order.shipping_estimation ?? "Tidak tersedia"}</dd></div>
-                    <div><dt>Status Pengiriman</dt><dd>{SHIPPING_STATUS_LABELS[order.shipping_status]}</dd></div>
-                    {order.tracking_number && (
-                      <div><dt>Nomor Resi</dt><dd>{order.tracking_number}</dd></div>
-                    )}
-                  </dl>
-                </section>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-    </main>
+  return (
+    <div className={styles.list}>
+      {orders.map((order) => <OrderCard key={order.id} order={order} />)}
+      <Link href="/account" className={styles.back}>Balik ke akun</Link>
+    </div>
   );
 }

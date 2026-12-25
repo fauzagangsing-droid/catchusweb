@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import LogoutButton from "@/components/auth/LogoutButton";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 
 interface CustomerNavState {
@@ -13,7 +13,6 @@ interface CustomerNavState {
 }
 
 export default function CustomerAuthNav() {
-  const router = useRouter();
   const [customer, setCustomer] = useState<CustomerNavState | null | undefined>(undefined);
 
   useEffect(() => {
@@ -51,14 +50,6 @@ export default function CustomerAuthNav() {
     };
   }, []);
 
-  async function logout() {
-    const supabase = createCustomerBrowserClient();
-    await supabase.auth.signOut();
-    setCustomer(null);
-    router.replace("/");
-    router.refresh();
-  }
-
   if (customer === undefined) {
     return <li className="customer-auth-nav"><span className="customer-auth-placeholder" aria-hidden="true" /></li>;
   }
@@ -66,13 +57,13 @@ export default function CustomerAuthNav() {
   if (!customer) {
     return (
       <li className="customer-auth-nav">
-        <Link href="/login" className="customer-login-link">Login</Link>
-        <Link href="/register" className="customer-register-link">Register</Link>
+        <Link href="/login" className="customer-login-link">Masuk</Link>
+        <Link href="/register" className="customer-register-link">Daftar</Link>
       </li>
     );
   }
 
-  const label = customer.fullName || customer.user.email || "My Account";
+  const label = customer.fullName || customer.user.email || "Akun";
   return (
     <li className="customer-auth-nav customer-authenticated">
       <Link href="/account" className="customer-account-link" title={label}>
@@ -84,9 +75,9 @@ export default function CustomerAuthNav() {
             <i className="ri-user-3-line" aria-hidden="true" />
           )}
         </span>
-        My Account
+        Akun
       </Link>
-      <button type="button" className="customer-logout" onClick={logout}>Logout</button>
+      <LogoutButton className="customer-logout" />
     </li>
   );
 }

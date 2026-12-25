@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import AuthStatus from "@/components/auth/AuthStatus";
+import PasswordInput from "@/components/auth/PasswordInput";
+import fields from "@/components/jalanan/Form.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import { friendlyAuthError } from "@/lib/customer-auth";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Account.module.css";
@@ -16,11 +20,11 @@ export default function DeleteAccount({ email }: DeleteAccountProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (confirmation !== "DELETE") {
-      setError("Type DELETE exactly to confirm account deletion.");
+      setError("Ketik DELETE persis, huruf besar semua.");
       return;
     }
     if (!password) {
-      setError("Enter your password to confirm your identity.");
+      setError("Isi sandinya dulu.");
       return;
     }
 
@@ -44,7 +48,7 @@ export default function DeleteAccount({ email }: DeleteAccountProps) {
     });
     if (!response.ok) {
       const result: { error?: string } = await response.json().catch(() => ({}));
-      setError(result.error ?? "Unable to delete your account.");
+      setError(result.error ?? "Akun gagal dihapus. Coba lagi.");
       setLoading(false);
       return;
     }
@@ -54,16 +58,25 @@ export default function DeleteAccount({ email }: DeleteAccountProps) {
   }
 
   return (
-    <section className={`${styles.card} ${styles.dangerCard}`}>
-      <h2>Delete Account</h2>
-      <p className={styles.cardIntro}>Permanently remove your profile and authentication account. This cannot be undone.</p>
+    <PaperCard title="Hapus akun">
+      <p>Profil dan akun login dihapus permanen. Nggak bisa dibalikin.</p>
       <form className={styles.form} onSubmit={handleSubmit}>
-        <p className={styles.confirmation}>Enter your current password and type <strong>DELETE</strong> to confirm.</p>
-        <div className={styles.field}><label htmlFor="delete-password">Current Password</label><input id="delete-password" type="password" className={styles.input} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" disabled={loading} required /></div>
-        <div className={styles.field}><label htmlFor="delete-confirmation">Confirmation</label><input id="delete-confirmation" className={styles.input} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" disabled={loading} placeholder="DELETE" required /></div>
-        {error && <div className={`${styles.message} ${styles.error}`} role="alert">{error}</div>}
-        <button type="submit" className={`${styles.button} ${styles.dangerButton}`} disabled={loading}>{loading ? "Deleting..." : "Delete My Account"}</button>
+        <PasswordInput
+          id="delete-password"
+          name="delete-password"
+          label="Sandi sekarang"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          disabled={loading}
+        />
+        <div className={fields.field}>
+          <label htmlFor="delete-confirmation">Ketik DELETE buat konfirmasi</label>
+          <input id="delete-confirmation" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" disabled={loading} placeholder="DELETE" required />
+        </div>
+        {error && <AuthStatus message={error} type="error" />}
+        <button type="submit" className={fields.smallButton} disabled={loading}>{loading ? "Menghapus..." : "Hapus akun"}</button>
       </form>
-    </section>
+    </PaperCard>
   );
 }
