@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
 import layout from "@/components/jalanan/OrderPage.module.css";
 import styles from "./PaymentProofUploader.module.css";
@@ -110,7 +111,7 @@ export default function PaymentProofUploader({
       )}
       {canUpload && (
         <form className={styles.form} onSubmit={upload}>
-          <div className={layout.field}>
+          <div className={fields.field}>
             <label htmlFor="payment-proof">Gambar bukti pembayaran</label>
             <input
               id="payment-proof"
@@ -123,7 +124,7 @@ export default function PaymentProofUploader({
             />
             <span id="payment-proof-hint">JPG, PNG, atau WEBP. Maksimal 5 MB.</span>
           </div>
-          <div className={layout.field}>
+          <div className={fields.field}>
             <label htmlFor="payment-notes">Catatan (opsional)</label>
             <textarea id="payment-notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={3} disabled={uploading} />
           </div>

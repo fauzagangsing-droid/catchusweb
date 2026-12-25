@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
-import order from "@/components/jalanan/OrderPage.module.css";
 import type { ShippingAddress } from "@/types/database";
 import type { RegionLevel, RegionOption } from "@/types/shipping";
 import styles from "./Checkout.module.css";
@@ -320,8 +320,8 @@ export default function AddressManager({
                 </span>
               </span>
               <span className={styles.addressActions}>
-                <button type="button" className={order.textButton} onClick={() => void openEditAddress(address)} disabled={disabled || saving}>Ubah</button>
-                <button type="button" className={order.textButton} onClick={() => void deleteAddress(address)} disabled={disabled || saving}>Hapus</button>
+                <button type="button" className={fields.textButton} onClick={() => void openEditAddress(address)} disabled={disabled || saving}>Ubah</button>
+                <button type="button" className={fields.textButton} onClick={() => void deleteAddress(address)} disabled={disabled || saving}>Hapus</button>
               </span>
             </label>
           ))}
@@ -329,7 +329,7 @@ export default function AddressManager({
       )}
 
       {!formOpen && (
-        <button className={order.smallButton} type="button" onClick={() => void openNewAddress()} disabled={disabled}>
+        <button className={fields.smallButton} type="button" onClick={() => void openNewAddress()} disabled={disabled}>
           Tambah alamat
         </button>
       )}
@@ -339,28 +339,28 @@ export default function AddressManager({
           <div className={styles.addressFormHeader}>
             <h3 className={shared.block}>{editingId ? "Ubah alamat" : "Alamat baru"}</h3>
             {addresses.length > 0 && (
-              <button type="button" className={order.textButton} onClick={() => setFormOpen(false)} disabled={saving}>Batal</button>
+              <button type="button" className={fields.textButton} onClick={() => setFormOpen(false)} disabled={saving}>Batal</button>
             )}
           </div>
           <div className={styles.grid}>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-recipient">Nama Penerima</label>
               <input id="address-recipient" value={form.recipient_name} onChange={(event) => setForm((current) => ({ ...current, recipient_name: event.target.value }))} disabled={saving} required />
             </div>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-phone">Nomor Telepon</label>
               <input id="address-phone" value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} inputMode="tel" disabled={saving} required />
             </div>
           </div>
           <div className={styles.grid}>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-province">Provinsi</label>
               <select id="address-province" value={form.province_code} onChange={(event) => void selectProvince(event.target.value)} disabled={saving || loadingRegions} required>
                 <option value="">Pilih provinsi</option>
                 {provinces.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
               </select>
             </div>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-city">Kota / Kabupaten</label>
               <select id="address-city" value={form.city_code} onChange={(event) => void selectCity(event.target.value)} disabled={saving || loadingRegions || !form.province_code} required>
                 <option value="">Pilih kota / kabupaten</option>
@@ -369,14 +369,14 @@ export default function AddressManager({
             </div>
           </div>
           <div className={styles.grid}>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-district">Kecamatan</label>
               <select id="address-district" value={form.district_code} onChange={(event) => void selectDistrict(event.target.value)} disabled={saving || loadingRegions || !form.city_code} required>
                 <option value="">Pilih kecamatan</option>
                 {districts.map((region) => <option key={region.code} value={region.code}>{region.name}</option>)}
               </select>
             </div>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-village">Kelurahan / Desa</label>
               <select id="address-village" value={form.village_code} onChange={(event) => selectVillage(event.target.value)} disabled={saving || loadingRegions || !form.district_code} required>
                 <option value="">Pilih kelurahan / desa</option>
@@ -389,11 +389,11 @@ export default function AddressManager({
             </div>
           </div>
           <div className={styles.grid}>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-postal">Kode Pos</label>
               <input id="address-postal" value={form.postal_code} onChange={(event) => setForm((current) => ({ ...current, postal_code: event.target.value }))} inputMode="numeric" disabled={saving} required />
             </div>
-            <div className={order.field}>
+            <div className={fields.field}>
               <label htmlFor="address-label">Label Alamat</label>
               <select id="address-label" value={form.label} onChange={(event) => setForm((current) => ({ ...current, label: event.target.value as AddressForm["label"] }))} disabled={saving}>
                 <option value="home">Rumah</option>
@@ -402,11 +402,11 @@ export default function AddressManager({
               </select>
             </div>
           </div>
-          <div className={order.field}>
+          <div className={fields.field}>
             <label htmlFor="address-full">Alamat Lengkap</label>
             <textarea id="address-full" rows={3} value={form.full_address} onChange={(event) => setForm((current) => ({ ...current, full_address: event.target.value }))} disabled={saving} required />
           </div>
-          <label className={styles.defaultCheck}>
+          <label className={fields.check}>
             <input type="checkbox" checked={form.is_default} onChange={(event) => setForm((current) => ({ ...current, is_default: event.target.checked }))} disabled={saving} />
             Jadikan alamat utama
           </label>
@@ -414,7 +414,7 @@ export default function AddressManager({
           {error && <p className={shared.error} role="alert">{error}</p>}
           {error && provinces.length === 0 && (
             <button
-              className={order.smallButton}
+              className={fields.smallButton}
               type="button"
               onClick={() => setRegionRetryKey((key) => key + 1)}
               disabled={loadingRegions}

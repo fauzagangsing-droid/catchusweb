@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import fields from "@/components/jalanan/Form.module.css";
 import styles from "./Auth.module.css";
 
 interface PasswordInputProps {
@@ -27,32 +28,31 @@ export default function PasswordInput({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>{label}</label>
-      <div className={styles.inputWrap}>
+    <div className={fields.field}>
+      <label htmlFor={id}>{label}</label>
+      <div className={styles.password}>
         <input
           id={id}
           name={name}
           type={visible ? "text" : "password"}
-          className={`${styles.input} ${styles.passwordInput}`}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
+          aria-describedby={helper ? `${id}-helper` : undefined}
           disabled={disabled}
           required
         />
         <button
           type="button"
-          className={styles.passwordToggle}
+          className={fields.textButton}
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          aria-pressed={visible}
+          aria-label={`${visible ? "Tutup" : "Lihat"} ${label.toLowerCase()}`}
           disabled={disabled}
         >
-          <i className={visible ? "ri-eye-off-line" : "ri-eye-line"} />
+          {visible ? "Tutup" : "Lihat"}
         </button>
       </div>
-      {helper && <span className={styles.helper}>{helper}</span>}
+      {helper && <span id={`${id}-helper`}>{helper}</span>}
     </div>
   );
 }

@@ -6,6 +6,9 @@ import { useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
 import PasswordInput from "@/components/auth/PasswordInput";
+import { translateAuthMessage } from "@/components/auth/messages";
+import fields from "@/components/jalanan/Form.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import {
   emailPattern,
   friendlyAuthError,
@@ -37,11 +40,11 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!emailPattern.test(email.trim())) {
-      setError("Enter a valid email address.");
+      setError("Isi email yang benar.");
       return;
     }
     if (!password) {
-      setError("Enter your password.");
+      setError("Isi sandinya dulu.");
       return;
     }
 
@@ -72,7 +75,7 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
 
             if (resendError) {
               setError(
-                `Your email has not been verified yet.\n\n${friendlyAuthError(resendError.message)}\n\nPlease use your most recent verification email or try again shortly.`
+                `Email ini belum diverifikasi.\n\n${translateAuthMessage(friendlyAuthError(resendError.message))}\n\nPakai email verifikasi yang terakhir masuk, atau coba lagi sebentar lagi.`
               );
               setLoading(false);
               return;
@@ -94,23 +97,20 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
       router.replace(safeNextPath(nextPath ?? null));
       router.refresh();
     } catch {
-      setError("Unable to connect. Check your connection and try again.");
+      setError("Nggak bisa nyambung. Cek koneksi, lalu coba lagi.");
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <h1 className={styles.heading}>Welcome back</h1>
-      <p className={styles.intro}>Sign in to access your Catchus account.</p>
+    <PaperCard title="Masuk" isPageTitle>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="customer-email">Email</label>
+        <div className={fields.field}>
+          <label htmlFor="customer-email">Email</label>
           <input
             id="customer-email"
             name="email"
             type="email"
-            className={styles.input}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
@@ -121,33 +121,30 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
         <PasswordInput
           id="customer-password"
           name="password"
-          label="Password"
+          label="Sandi"
           value={password}
           onChange={setPassword}
           autoComplete="current-password"
           disabled={loading}
         />
         <div className={styles.actions}>
-          <label className={styles.checkbox}>
+          <label className={fields.check}>
             <input
               type="checkbox"
               checked={remember}
               onChange={(event) => setRemember(event.target.checked)}
               disabled={loading}
             />
-            Remember me
+            Tetap masuk
           </label>
-          <Link href="/forgot-password" className={styles.textLink}>Forgot password?</Link>
+          <Link href="/forgot-password" className={styles.link}>Lupa sandi?</Link>
         </div>
         {error && <AuthStatus message={error} type="error" />}
-        <AuthButton loading={loading} idleText="Login" loadingText="Signing in..." />
+        <AuthButton loading={loading} idleText="Masuk" loadingText="Lagi masuk..." />
       </form>
-      <p className={styles.footerText}>
-        New to Catchus? <Link href="/register" className={styles.textLink}>Create an account</Link>
+      <p className={styles.switch}>
+        Belum punya akun? <Link href="/register" className={styles.link}>Daftar</Link>
       </p>
-      <Link href="/" className={`${styles.textLink} ${styles.back}`}>
-        <i className="ri-arrow-left-line" /> Back to storefront
-      </Link>
-    </>
+    </PaperCard>
   );
 }

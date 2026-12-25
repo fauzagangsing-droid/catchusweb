@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
+import fields from "@/components/jalanan/Form.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import { emailPattern, friendlyAuthError } from "@/lib/customer-auth";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Auth.module.css";
@@ -17,7 +19,7 @@ export default function ForgotPasswordForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!emailPattern.test(email.trim())) {
-      setError("Enter a valid email address.");
+      setError("Isi email yang benar.");
       return;
     }
     setLoading(true);
@@ -32,29 +34,39 @@ export default function ForgotPasswordForm() {
       if (resetError) {
         setError(friendlyAuthError(resetError.message));
       } else {
-        setSuccess("If an account exists for that email, a reset link has been sent.");
+        setSuccess("Kalau email itu punya akun, link ganti sandinya sudah dikirim.");
       }
     } catch {
-      setError("Unable to connect. Check your connection and try again.");
+      setError("Nggak bisa nyambung. Cek koneksi, lalu coba lagi.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <h1 className={styles.heading}>Forgot password</h1>
-      <p className={styles.intro}>Enter your email and we’ll send a secure password reset link.</p>
+    <PaperCard title="Lupa sandi" isPageTitle>
+      <p>Isi email akunnya. Link buat ganti sandi dikirim ke sana.</p>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="forgot-email">Email</label>
-          <input id="forgot-email" name="email" type="email" className={styles.input} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" disabled={loading} required />
+        <div className={fields.field}>
+          <label htmlFor="forgot-email">Email</label>
+          <input
+            id="forgot-email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            disabled={loading}
+            required
+          />
         </div>
         {error && <AuthStatus message={error} type="error" />}
         {success && <AuthStatus message={success} type="success" />}
-        <AuthButton loading={loading} idleText="Send Reset Link" loadingText="Sending..." />
+        <AuthButton loading={loading} idleText="Kirim link" loadingText="Mengirim..." />
       </form>
-      <Link href="/login" className={`${styles.textLink} ${styles.back}`}><i className="ri-arrow-left-line" /> Back to login</Link>
-    </>
+      <p className={styles.switch}>
+        Sudah ingat? <Link href="/login" className={styles.link}>Masuk</Link>
+      </p>
+    </PaperCard>
   );
 }

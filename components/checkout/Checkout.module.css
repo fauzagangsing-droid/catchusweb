@@ -1,5 +1,6 @@
-/* Checkout form in the "poster jalanan" look. The page layout, fields and
-   buttons are in components/jalanan/OrderPage.module.css. */
+/* Checkout form in the "poster jalanan" look. The page layout is in
+   components/jalanan/OrderPage.module.css, the fields and buttons are in
+   components/jalanan/Form.module.css. */
 
 /* ---------- Choices: address, courier, payment ---------- */
 
@@ -106,20 +107,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-}
-
-.defaultCheck {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.defaultCheck input {
-  width: 24px;
-  height: 24px;
-  accent-color: var(--red);
 }
 
 .voucherRow {

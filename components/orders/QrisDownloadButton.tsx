@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
-import layout from "@/components/jalanan/OrderPage.module.css";
 
 export default function QrisDownloadButton({ imageUrl }: { imageUrl: string }) {
   const [downloading, setDownloading] = useState(false);
@@ -39,7 +39,7 @@ export default function QrisDownloadButton({ imageUrl }: { imageUrl: string }) {
 
   return (
     <div>
-      <button type="button" className={layout.smallButton} onClick={downloadQris} disabled={downloading}>
+      <button type="button" className={fields.smallButton} onClick={downloadQris} disabled={downloading}>
         {downloading ? "Mengunduh..." : "Unduh QRIS"}
       </button>
       {error && <p className={shared.error} role="alert">{error}</p>}

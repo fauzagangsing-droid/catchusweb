@@ -5,6 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
 import PasswordInput from "@/components/auth/PasswordInput";
+import shared from "@/components/jalanan/Jalanan.module.css";
+import PaperCard from "@/components/jalanan/PaperCard";
 import { validatePassword } from "@/lib/customer-auth";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Auth.module.css";
@@ -38,7 +40,7 @@ export default function ResetPasswordForm({ callbackError }: ResetPasswordFormPr
       return;
     }
     if (password !== confirmation) {
-      setError("Passwords do not match.");
+      setError("Ulangi sandinya, belum sama.");
       return;
     }
 
@@ -59,33 +61,52 @@ export default function ResetPasswordForm({ callbackError }: ResetPasswordFormPr
       setLoading(false);
       return;
     }
-    setSuccess("Password updated successfully. You can now continue to your account.");
+    setSuccess("Sandi sudah diganti.");
     setPassword("");
     setConfirmation("");
     setLoading(false);
   }
 
   return (
-    <>
-      <h1 className={styles.heading}>Reset password</h1>
-      <p className={styles.intro}>Choose a strong new password for your account.</p>
+    <PaperCard title="Sandi baru" isPageTitle>
       {checking ? (
-        <AuthStatus message="Validating your reset link..." type="success" />
+        <p role="status">Mengecek link...</p>
       ) : validSession ? (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <PasswordInput id="reset-password" name="password" label="New Password" value={password} onChange={setPassword} autoComplete="new-password" disabled={loading} helper="Use 8+ characters with uppercase, lowercase, number, and special character." />
-          <PasswordInput id="reset-confirmation" name="confirmation" label="Confirm New Password" value={confirmation} onChange={setConfirmation} autoComplete="new-password" disabled={loading} />
+          <PasswordInput
+            id="reset-password"
+            name="password"
+            label="Sandi baru"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            disabled={loading}
+            helper="Minimal 8 karakter, ada huruf besar, huruf kecil, angka, dan simbol."
+          />
+          <PasswordInput
+            id="reset-confirmation"
+            name="confirmation"
+            label="Ulangi sandi baru"
+            value={confirmation}
+            onChange={setConfirmation}
+            autoComplete="new-password"
+            disabled={loading}
+          />
           {error && <AuthStatus message={error} type="error" />}
           {success && <AuthStatus message={success} type="success" />}
-          <AuthButton loading={loading} idleText="Update Password" loadingText="Updating..." />
+          <AuthButton loading={loading} idleText="Ganti sandi" loadingText="Mengganti..." />
         </form>
       ) : (
         <>
           {error && <AuthStatus message={error} type="error" />}
-          <Link href="/forgot-password" className={`${styles.textLink} ${styles.back}`}>Request a new reset link</Link>
+          <Link href="/forgot-password" className={shared.cta}>Minta link baru</Link>
         </>
       )}
-      {success && <Link href="/account" className={`${styles.textLink} ${styles.back}`}>Continue to My Account</Link>}
-    </>
+      {success && (
+        <p className={styles.switch}>
+          <Link href="/account" className={styles.link}>Lanjut ke akun</Link>
+        </p>
+      )}
+    </PaperCard>
   );
 }

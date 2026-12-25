@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 import { PASSWORD_RECOVERY_COOKIE } from "@/lib/supabase/customer-cookie";
 
-export const metadata: Metadata = { title: "Reset Password" };
+export const metadata: Metadata = { title: "Sandi Baru" };
 
 interface ResetPasswordPageProps { searchParams: Promise<{ error?: string }>; }
 export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {

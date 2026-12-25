@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
 import Notice from "@/components/jalanan/Notice";
 import order from "@/components/jalanan/OrderPage.module.css";
@@ -281,7 +282,7 @@ export default function CheckoutClient({
           <div className={order.layout}>
             <div className={order.column}>
               <PaperCard title="Alamat">
-                <div className={order.field}>
+                <div className={fields.field}>
                   <label htmlFor="checkout-email">Email</label>
                   <input id="checkout-email" value={email} disabled />
                 </div>
@@ -303,7 +304,7 @@ export default function CheckoutClient({
                 ) : shippingError ? (
                   <div className={styles.retry} role="alert">
                     <p className={shared.error}>{shippingError}</p>
-                    <button type="button" className={order.smallButton} onClick={() => {
+                    <button type="button" className={fields.smallButton} onClick={() => {
                       quoteRequests.delete(
                         `${selectedAddress.id}:${selectedAddress.village_code}:${totals.totalWeight.toFixed(3)}`
                       );
@@ -352,7 +353,7 @@ export default function CheckoutClient({
 
               <PaperCard title="Voucher">
                 <div className={styles.voucherRow}>
-                  <div className={order.field}>
+                  <div className={fields.field}>
                     <input
                       aria-label="Kode voucher"
                       value={voucherInput}
@@ -361,7 +362,7 @@ export default function CheckoutClient({
                       disabled={validatingVoucher || submitting}
                     />
                   </div>
-                  <button type="button" className={order.smallButton} onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>
+                  <button type="button" className={fields.smallButton} onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>
                     {validatingVoucher ? "Memeriksa..." : "Pakai"}
                   </button>
                 </div>
@@ -392,7 +393,7 @@ export default function CheckoutClient({
               {error && <p className={shared.error} role="alert">{error}</p>}
               {hasUnavailableItems ? (
                 <p className={shared.error}>
-                  Ada barang yang stoknya kurang. <Link href="/cart" className={order.inlineLink}>Beresin di keranjang</Link>
+                  Ada barang yang stoknya kurang. <Link href="/cart" className={fields.inlineLink}>Beresin di keranjang</Link>
                 </p>
               ) : (
                 missingStep && <p>{missingStep}</p>
