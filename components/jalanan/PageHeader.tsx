@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import spray from "@/public/jalanan/semprotan-merah.webp";
 import SiteNav from "./SiteNav";
 import shared from "./Jalanan.module.css";
@@ -15,6 +15,8 @@ interface PageHeaderProps {
   titleSize: [wide: number, narrow: number];
   /** Short graffiti in the corner. */
   tag: string | null;
+  /** Replaces the main navigation. */
+  nav?: ReactNode;
 }
 
 export default function PageHeader({
@@ -24,6 +26,7 @@ export default function PageHeader({
   titleLines,
   titleSize,
   tag,
+  nav,
 }: PageHeaderProps) {
   const titleStyle = {
     "--size": `${titleSize[0]}vw`,
@@ -32,7 +35,7 @@ export default function PageHeader({
 
   return (
     <section className={`${styles.header} ${shared.paper}`}>
-      <SiteNav brandName={brandName} logoUrl={logoUrl} />
+      {nav ?? <SiteNav brandName={brandName} logoUrl={logoUrl} />}
       <Image src={spray} alt="" className={styles.spray} sizes="(max-width: 760px) 116vw, 50vw" priority />
       <h1 className={shared.block} style={titleStyle} aria-label={title}>
         {titleLines.map((line) => (

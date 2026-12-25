@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import styles from "@/components/jalanan/Jalanan.module.css";
 import { getPaymentSettings } from "@/lib/payment-settings";
 import { getWebsiteSettings } from "@/lib/queries";
 import { createCustomerServerClient } from "@/lib/supabase/customer-server";
@@ -28,17 +31,20 @@ export default async function CheckoutPage() {
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
 
   return (
-    <CheckoutClient
-      brandName={settings.brand_name}
-      email={user.email ?? ""}
-      initialFullName={
-        profileResult.data?.full_name ??
-        (typeof user.user_metadata.full_name === "string"
-          ? user.user_metadata.full_name
-          : "")
-      }
-      paymentSettings={paymentResult.data}
-      initialAddresses={addressesResult.data ?? []}
-    />
+    <div className={`${styles.page} ${jalananFontVariables}`}>
+      <CheckoutClient
+        brandName={settings.brand_name}
+        email={user.email ?? ""}
+        initialFullName={
+          profileResult.data?.full_name ??
+          (typeof user.user_metadata.full_name === "string"
+            ? user.user_metadata.full_name
+            : "")
+        }
+        paymentSettings={paymentResult.data}
+        initialAddresses={addressesResult.data ?? []}
+      />
+      <SiteFooter settings={settings} />
+    </div>
   );
 }

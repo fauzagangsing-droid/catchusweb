@@ -3,16 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import shared from "@/components/jalanan/Jalanan.module.css";
+import Notice from "@/components/jalanan/Notice";
+import PageHeader from "@/components/jalanan/PageHeader";
+import SloganBand from "@/components/jalanan/SloganBand";
+import SummaryReceipt from "@/components/jalanan/SummaryReceipt";
+import Tape from "@/components/jalanan/Tape";
 import { useCart } from "@/hooks/useCart";
-import { formatRupiah, resolveProductImage } from "@/lib/adapters";
+import { resolveProductImage } from "@/lib/adapters";
 import { calculateCartTotals, getCart, isCartItemAvailable } from "@/lib/cart";
 import {
   isBankTransferConfigured,
   isDanaConfigured,
   isQrisConfigured,
 } from "@/lib/payment-settings";
+import {
+  formatPosterPrice,
+  formatWeight,
+  framePhoto,
+  productLabel,
+} from "@/lib/showcase";
 import type {
   CartItemWithProduct,
   PaymentMethod,
@@ -64,6 +76,37 @@ async function requestShippingQuote(
     () => undefined
   );
   return request;
+}
+
+function CheckoutCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={`${styles.card} ${shared.paper}`} aria-label={title}>
+      <Tape width={110} top={-18} left={40} rotate={-4} />
+      <h2 className={shared.gothic}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function SummaryItem({ item }: { item: CartItemWithProduct }) {
+  const { product } = item;
+  const price = product?.price ?? 0;
+
+  return (
+    <li>
+      <span className={styles.itemImage}>
+        <Image src={framePhoto(resolveProductImage(product)).image} alt="" fill sizes="58px" />
+      </span>
+      <span>
+        <strong className={shared.block} title={product?.name}>
+          {product ? productLabel(product) : "Produk tidak tersedia"}
+        </strong>
+        {item.selected_size && <span>Ukuran {item.selected_size}</span>}
+        <span>{item.quantity} × {formatPosterPrice(price)}</span>
+      </span>
+      <b>{formatPosterPrice(price * item.quantity)}</b>
+    </li>
+  );
 }
 
 export default function CheckoutClient({
@@ -215,180 +258,178 @@ export default function CheckoutClient({
     }
   }
 
+  const hasPaymentMethod = qrisConfigured || danaConfigured || bankConfigured;
+  let missingStep: string | null = null;
+  if (!selectedAddress) missingStep = "Pilih alamat dulu.";
+  else if (!selectedOption) missingStep = "Pilih kurir dulu.";
+  else if (!hasPaymentMethod) missingStep = "Belum ada cara bayar yang aktif.";
+
+  const paymentChoices = [
+    { value: "qris", label: "QRIS", hint: "Scan pakai aplikasi pembayaran", isReady: qrisConfigured },
+    { value: "dana", label: "DANA", hint: "Bayar dari akun DANA", isReady: danaConfigured },
+    { value: "bank_transfer", label: "Transfer bank", hint: "Transfer ke rekening Catchus", isReady: bankConfigured },
+  ] as const;
+
+  const summaryRows = [
+    { label: `Subtotal (${totals.itemCount} barang)`, value: formatPosterPrice(totals.subtotal) },
+    { label: "Total berat", value: formatWeight(totals.totalWeight) },
+    ...(voucher
+      ? [{ label: `Diskon (${voucher.code})`, value: `-${formatPosterPrice(discount)}` }]
+      : []),
+    {
+      label: selectedOption
+        ? `Ongkir ${selectedOption.courierName} (${selectedOption.estimation ?? "estimasi tidak tersedia"})`
+        : "Ongkir",
+      value: selectedOption ? formatPosterPrice(shippingCost) : "Belum dipilih",
+    },
+  ];
+
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={`container ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand}>{brandName}</Link>
-          <Link href="/cart" className={styles.backLink}>
-            <i className="ri-arrow-left-line" aria-hidden="true" /> Kembali ke Keranjang
-          </Link>
-        </div>
-      </header>
-
-      <main className={`container ${styles.main}`}>
-        <div className={styles.title}>
-          <span>Proses pembayaran aman</span>
-          <h1>Selesaikan Pesanan</h1>
-          <p>Pilih alamat, bandingkan semua layanan kurir yang tersedia, lalu konfirmasi pembayaran.</p>
-        </div>
-        {error && <div className={styles.error} role="alert">{error}</div>}
-
+    <main>
+      <PageHeader
+        brandName={brandName}
+        logoUrl={null}
+        title="Checkout"
+        titleLines={["Checkout"]}
+        titleSize={[17, 23]}
+        tag={items.length > 0 ? "dikit lagi" : null}
+        nav={
+          <header className={shared.nav}>
+            <Link href="/">{brandName}</Link>
+            <Link href="/cart">Balik ke keranjang</Link>
+          </header>
+        }
+      />
+      <SloganBand />
+      <section className={`${styles.checkout} ${shared.wall}`}>
         {loading ? (
-          <div className={styles.loading}>Memuat checkout...</div>
+          <Notice text="Memuat checkout..." />
         ) : items.length === 0 ? (
-          <section className={styles.empty}>
-            <h2>Keranjang Anda kosong</h2>
-            <Link href="/#produk">Lanjut Belanja</Link>
-          </section>
+          <Notice text={error ?? "Keranjang masih kosong."}>
+            <Link href="/shop" className={shared.cta}>Lihat semua barang</Link>
+          </Notice>
         ) : (
           <div className={styles.layout}>
             <div className={styles.formColumn}>
-              <section className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <i className="ri-coupon-3-line" aria-hidden="true" />
-                  <div><h2>Voucher</h2><p>Gunakan kode promo sebelum membuat pesanan.</p></div>
+              <CheckoutCard title="Alamat">
+                <div className={styles.field}>
+                  <label htmlFor="checkout-email">Email</label>
+                  <input id="checkout-email" value={email} disabled />
                 </div>
-                <div className={styles.cardBody}>
-                  <div className={styles.voucherRow}><input value={voucherInput} onChange={(event) => { setVoucherInput(event.target.value.toUpperCase()); setVoucher(null); setVoucherError(null); }} placeholder="KODE VOUCHER" disabled={validatingVoucher || submitting} /><button type="button" onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>{validatingVoucher ? "Memeriksa..." : "Gunakan"}</button></div>
-                  {voucherError && <p className={styles.quoteError} role="alert">{voucherError}</p>}
-                  {voucher && <p className={styles.voucherSuccess}>{voucher.code} diterapkan: -{formatRupiah(voucher.discount)}</p>}
-                </div>
-              </section>
+                <AddressManager
+                  addresses={addresses}
+                  selectedAddressId={selectedAddressId}
+                  initialRecipientName={initialFullName}
+                  disabled={submitting}
+                  onSelect={setSelectedAddressId}
+                  onAddressesChange={handleAddressesChange}
+                />
+              </CheckoutCard>
 
-              <section className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <i className="ri-map-pin-line" aria-hidden="true" />
-                  <div><h2>Alamat Pengiriman</h2><p>Pilih alamat tersimpan atau tambahkan alamat baru.</p></div>
-                </div>
-                <div className={styles.cardBody}>
-                  <div className={styles.field}>
-                    <label htmlFor="checkout-email">Email</label>
-                    <input id="checkout-email" value={email} disabled />
+              <CheckoutCard title="Kurir">
+                {!selectedAddress ? (
+                  <p>Pilih alamat dulu, baru ongkirnya muncul.</p>
+                ) : loadingShipping ? (
+                  <p role="status">Menghitung ongkir...</p>
+                ) : shippingError ? (
+                  <div role="alert">
+                    <p className={shared.error}>{shippingError}</p>
+                    <button type="button" className={styles.smallButton} onClick={() => {
+                      quoteRequests.delete(
+                        `${selectedAddress.id}:${selectedAddress.village_code}:${totals.totalWeight.toFixed(3)}`
+                      );
+                      setQuoteVersion((version) => version + 1);
+                    }}>Coba lagi</button>
                   </div>
-                  <AddressManager
-                    addresses={addresses}
-                    selectedAddressId={selectedAddressId}
-                    initialRecipientName={initialFullName}
-                    disabled={submitting}
-                    onSelect={setSelectedAddressId}
-                    onAddressesChange={handleAddressesChange}
+                ) : (
+                  shippingOptions.map((option) => (
+                    <label className={styles.choice} key={`${option.courierCode}:${option.cost}`}>
+                      <input
+                        type="radio"
+                        name="shippingOption"
+                        checked={selectedOption?.quoteToken === option.quoteToken}
+                        onChange={() => setSelectedOption(option)}
+                        disabled={submitting}
+                      />
+                      <span>
+                        <strong>{option.courierName}</strong>
+                        <span>{option.courierCode} · {option.estimation ?? "Estimasi tidak tersedia"}</span>
+                      </span>
+                      <b>{formatPosterPrice(option.cost)}</b>
+                    </label>
+                  ))
+                )}
+              </CheckoutCard>
+
+              <CheckoutCard title="Bayar pakai">
+                <p>Bayarnya manual, setelah pesanan dibuat.</p>
+                {paymentChoices.map((choice) => (
+                  <label className={styles.choice} key={choice.value}>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={choice.value}
+                      checked={paymentMethod === choice.value}
+                      onChange={() => setPaymentMethod(choice.value)}
+                      disabled={!choice.isReady || submitting}
+                    />
+                    <span>
+                      <strong>{choice.label}</strong>
+                      <span>{choice.isReady ? choice.hint : "Belum tersedia"}</span>
+                    </span>
+                  </label>
+                ))}
+              </CheckoutCard>
+
+              <CheckoutCard title="Voucher">
+                <div className={styles.voucherRow}>
+                  <input
+                    aria-label="Kode voucher"
+                    value={voucherInput}
+                    onChange={(event) => { setVoucherInput(event.target.value.toUpperCase()); setVoucher(null); setVoucherError(null); }}
+                    placeholder="KODE VOUCHER"
+                    disabled={validatingVoucher || submitting}
                   />
+                  <button type="button" className={styles.smallButton} onClick={() => void applyVoucher()} disabled={validatingVoucher || submitting}>
+                    {validatingVoucher ? "Memeriksa..." : "Pakai"}
+                  </button>
                 </div>
-              </section>
-
-              <section className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <i className="ri-truck-line" aria-hidden="true" />
-                  <div><h2>Pilih Kurir</h2><p>Semua opsi berikut berasal langsung dari API.co.id.</p></div>
-                </div>
-                <div className={styles.shippingOptions}>
-                  {!selectedAddress ? (
-                    <p className={styles.optionNotice}>Pilih alamat untuk melihat ongkir.</p>
-                  ) : loadingShipping ? (
-                    <p className={styles.optionNotice}>Menghitung ongkir dan memuat kurir...</p>
-                  ) : shippingError ? (
-                    <div className={styles.quoteError} role="alert">
-                      <span>{shippingError}</span>
-                      <button type="button" onClick={() => {
-                        quoteRequests.delete(
-                          `${selectedAddress.id}:${selectedAddress.village_code}:${totals.totalWeight.toFixed(3)}`
-                        );
-                        setQuoteVersion((version) => version + 1);
-                      }}>Coba Lagi</button>
-                    </div>
-                  ) : (
-                    shippingOptions.map((option) => (
-                      <label className={styles.shippingOption} key={`${option.courierCode}:${option.cost}`}>
-                        <input
-                          type="radio"
-                          name="shippingOption"
-                          checked={selectedOption?.quoteToken === option.quoteToken}
-                          onChange={() => setSelectedOption(option)}
-                          disabled={submitting}
-                        />
-                        <span>
-                          <strong>{option.courierName}</strong>
-                          <small>{option.courierCode} · {option.estimation ?? "Estimasi tidak tersedia"}</small>
-                        </span>
-                        <b>{formatRupiah(option.cost)}</b>
-                      </label>
-                    ))
-                  )}
-                </div>
-              </section>
-
-              <section className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <i className="ri-bank-card-line" aria-hidden="true" />
-                  <div><h2>Metode Pembayaran</h2><p>Lakukan pembayaran manual setelah pesanan dibuat.</p></div>
-                </div>
-                <div className={styles.paymentOptions}>
-                  <label className={!qrisConfigured ? styles.unavailable : ""}>
-                    <input type="radio" name="paymentMethod" value="qris" checked={paymentMethod === "qris"} onChange={() => setPaymentMethod("qris")} disabled={!qrisConfigured || submitting} />
-                    <span><strong>QRIS</strong><small>{qrisConfigured ? "Pindai kode QR dengan aplikasi pembayaran Anda" : "Belum dikonfigurasi"}</small></span>
-                  </label>
-                  <label className={!danaConfigured ? styles.unavailable : ""}>
-                    <input type="radio" name="paymentMethod" value="dana" checked={paymentMethod === "dana"} onChange={() => setPaymentMethod("dana")} disabled={!danaConfigured || submitting} />
-                    <span><strong>DANA</strong><small>{danaConfigured ? "Bayar melalui akun DANA Anda" : "Belum dikonfigurasi"}</small></span>
-                  </label>
-                  <label className={!bankConfigured ? styles.unavailable : ""}>
-                    <input type="radio" name="paymentMethod" value="bank_transfer" checked={paymentMethod === "bank_transfer"} onChange={() => setPaymentMethod("bank_transfer")} disabled={!bankConfigured || submitting} />
-                    <span><strong>Transfer Bank</strong><small>{bankConfigured ? "Transfer ke rekening bank yang tersedia" : "Belum dikonfigurasi"}</small></span>
-                  </label>
-                </div>
-              </section>
+                {voucherError && <p className={shared.error} role="alert">{voucherError}</p>}
+                {voucher && <p><b>{voucher.code} kepakai: -{formatPosterPrice(voucher.discount)}</b></p>}
+              </CheckoutCard>
             </div>
 
-            <aside className={styles.summary}>
-              <h2>Ringkasan Pesanan</h2>
-              <div className={styles.items}>
-                {items.map((item) => (
-                  <div className={styles.item} key={item.id}>
-                    <div className={styles.image}>
-                      <Image
-                        src={resolveProductImage(item.product)}
-                        alt={item.product?.name ?? "Produk"}
-                        fill
-                        sizes="64px"
-                      />
-                      <span>{item.quantity}</span>
-                    </div>
-                    <div>
-                      <strong>{item.product?.name ?? "Produk tidak tersedia"}</strong>
-                      {item.selected_size && <small>Ukuran: {item.selected_size}</small>}
-                      <small>{formatRupiah(item.product?.price ?? 0)}</small>
-                    </div>
-                    <b>{formatRupiah((item.product?.price ?? 0) * item.quantity)}</b>
-                  </div>
-                ))}
-              </div>
-              {selectedOption && (
-                <div className={styles.selectedShipping}>
-                  <span>{selectedOption.courierName}</span>
-                  <small>{selectedOption.estimation ?? "Estimasi tidak tersedia"}</small>
-                </div>
+            <SummaryReceipt
+              title="Pesanan"
+              items={
+                <ul className={styles.items}>
+                  {items.map((item) => <SummaryItem key={item.id} item={item} />)}
+                </ul>
+              }
+              rows={summaryRows}
+              total={formatPosterPrice(total)}
+            >
+              {error && <p className={shared.error} role="alert">{error}</p>}
+              {hasUnavailableItems ? (
+                <p className={shared.error}>
+                  Ada barang yang stoknya kurang. <Link href="/cart" className={styles.inlineLink}>Beresin di keranjang</Link>
+                </p>
+              ) : (
+                missingStep && <p>{missingStep}</p>
               )}
-              <div className={styles.costs}>
-                <div><span>Subtotal</span><strong>{formatRupiah(totals.subtotal)}</strong></div>
-                <div><span>Total Berat</span><strong>{totals.totalWeight.toFixed(2)} kg</strong></div>
-                {voucher && <div><span>Diskon ({voucher.code})</span><strong>-{formatRupiah(discount)}</strong></div>}
-                <div><span>Pengiriman</span><strong>{selectedOption ? formatRupiah(shippingCost) : "Belum dipilih"}</strong></div>
-                <div className={styles.total}><span>Total</span><strong>{formatRupiah(total)}</strong></div>
-              </div>
               <button
                 type="button"
+                className={shared.cta}
                 onClick={() => void placeOrder()}
-                disabled={submitting || hasUnavailableItems || !selectedAddress || !selectedOption || (!qrisConfigured && !danaConfigured && !bankConfigured)}
+                disabled={submitting || hasUnavailableItems || !selectedAddress || !selectedOption || !hasPaymentMethod}
               >
-                {submitting ? "Membuat Pesanan..." : "Buat Pesanan"}
+                {submitting ? "Membuat pesanan..." : "Buat pesanan"}
               </button>
-              {hasUnavailableItems && <p>Periksa stok produk sebelum melanjutkan.</p>}
-            </aside>
+            </SummaryReceipt>
           </div>
         )}
-      </main>
+      </section>
       {toast && <div className={styles.toast} role="status">{toast}</div>}
-    </div>
+    </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import shared from "@/components/jalanan/Jalanan.module.css";
 import type { ShippingAddress } from "@/types/database";
 import type { RegionLevel, RegionOption } from "@/types/shipping";
 import styles from "./Checkout.module.css";
@@ -296,7 +297,7 @@ export default function AddressManager({
         <div className={styles.addressList}>
           {addresses.map((address) => (
             <label
-              className={`${styles.addressCard} ${selectedAddressId === address.id ? styles.addressSelected : ""}`}
+              className={`${styles.choice} ${styles.address}`}
               key={address.id}
             >
               <input
@@ -306,21 +307,20 @@ export default function AddressManager({
                 onChange={() => onSelect(address.id)}
                 disabled={disabled || saving}
               />
-              <span className={styles.addressContent}>
-                <span className={styles.addressTopline}>
-                  <strong>{LABELS[address.label]}</strong>
+              <span>
+                <strong>
+                  {LABELS[address.label]}
                   {address.is_default && <small>Utama</small>}
-                </span>
+                </strong>
                 <b>{address.recipient_name} · {address.phone}</b>
                 <span>{address.full_address}</span>
                 <span>
                   {address.village_name}, {address.district_name}, {address.city_name}, {address.province_name} {address.postal_code}
                 </span>
-                <code>village_code: {address.village_code}</code>
               </span>
               <span className={styles.addressActions}>
-                <button type="button" onClick={() => void openEditAddress(address)} disabled={disabled || saving}>Ubah</button>
-                <button type="button" onClick={() => void deleteAddress(address)} disabled={disabled || saving}>Hapus</button>
+                <button type="button" className={styles.textButton} onClick={() => void openEditAddress(address)} disabled={disabled || saving}>Ubah</button>
+                <button type="button" className={styles.textButton} onClick={() => void deleteAddress(address)} disabled={disabled || saving}>Hapus</button>
               </span>
             </label>
           ))}
@@ -328,17 +328,17 @@ export default function AddressManager({
       )}
 
       {!formOpen && (
-        <button className={styles.addAddressButton} type="button" onClick={() => void openNewAddress()} disabled={disabled}>
-          <i className="ri-add-line" aria-hidden="true" /> Tambah Alamat
+        <button className={styles.smallButton} type="button" onClick={() => void openNewAddress()} disabled={disabled}>
+          Tambah alamat
         </button>
       )}
 
       {formOpen && (
         <form className={styles.addressForm} onSubmit={submitAddress} noValidate>
           <div className={styles.addressFormHeader}>
-            <strong>{editingId ? "Ubah Alamat" : "Alamat Baru"}</strong>
+            <h3 className={shared.block}>{editingId ? "Ubah alamat" : "Alamat baru"}</h3>
             {addresses.length > 0 && (
-              <button type="button" onClick={() => setFormOpen(false)} disabled={saving}>Batal</button>
+              <button type="button" className={styles.textButton} onClick={() => setFormOpen(false)} disabled={saving}>Batal</button>
             )}
           </div>
           <div className={styles.grid}>
@@ -409,24 +409,24 @@ export default function AddressManager({
             <input type="checkbox" checked={form.is_default} onChange={(event) => setForm((current) => ({ ...current, is_default: event.target.checked }))} disabled={saving} />
             Jadikan alamat utama
           </label>
-          {loadingRegions && <p className={styles.inlineStatus}>Memuat data wilayah...</p>}
-          {error && <p className={styles.inlineError} role="alert">{error}</p>}
+          {loadingRegions && <p role="status">Memuat data wilayah...</p>}
+          {error && <p className={shared.error} role="alert">{error}</p>}
           {error && provinces.length === 0 && (
             <button
-              className={styles.addAddressButton}
+              className={styles.smallButton}
               type="button"
               onClick={() => setRegionRetryKey((key) => key + 1)}
               disabled={loadingRegions}
             >
-              Coba Muat Provinsi Lagi
+              Muat provinsi lagi
             </button>
           )}
-          <button className={styles.saveAddressButton} type="submit" disabled={saving || loadingRegions}>
-            {saving ? "Menyimpan..." : "Simpan Alamat"}
+          <button className={shared.cta} type="submit" disabled={saving || loadingRegions}>
+            {saving ? "Menyimpan..." : "Simpan alamat"}
           </button>
         </form>
       )}
-      {!formOpen && error && <p className={styles.inlineError} role="alert">{error}</p>}
+      {!formOpen && error && <p className={shared.error} role="alert">{error}</p>}
     </div>
   );
 }

@@ -222,6 +222,11 @@ export function formatPosterPrice(amount: number): string {
   return formatRupiah(amount).replace("Rp ", "Rp");
 }
 
+/** "0,3 kg" */
+export function formatWeight(kilograms: number): string {
+  return `${kilograms.toLocaleString("id-ID", { maximumFractionDigits: 2 })} kg`;
+}
+
 /** 135000 becomes "135K". Prices that are not whole thousands keep all digits. */
 function formatPriceTag(amount: number): string {
   return amount % 1000 === 0

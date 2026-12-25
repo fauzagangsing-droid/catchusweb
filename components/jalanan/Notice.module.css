@@ -1,0 +1,16 @@
+.notice {
+  position: relative;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 44px 28px 28px;
+  box-shadow: 0 8px 18px #0008;
+  transform: rotate(-1deg);
+}
+
+.notice p {
+  font-size: clamp(34px, 4vw, 52px);
+}
+
+.notice p + a {
+  margin-top: 26px;
+}

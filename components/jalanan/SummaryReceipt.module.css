@@ -1,0 +1,62 @@
+/* Receipt with the totals, next to the cart and the checkout form. */
+
+.summary {
+  --edge: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+    50% 100% / 22px 100%;
+
+  position: sticky;
+  top: 24px;
+  padding: 26px 26px 40px;
+  background: var(--light);
+  transform: rotate(0.8deg);
+  -webkit-mask: var(--edge);
+  mask: var(--edge);
+}
+
+.summary h2 {
+  padding: 8px 0 14px;
+  font-size: 62px;
+}
+
+.summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 2px dashed var(--black);
+}
+
+.summary dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+.grandTotal {
+  margin: 28px 0 22px;
+  font-size: clamp(60px, 6vw, 84px);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.summary .grandTotal + p {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1000px) {
+  .summary {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .grandTotal {
+    font-size: 17vw;
+  }
+}
+
+@media (max-width: 360px) {
+  .summary {
+    padding-inline: 18px;
+  }
+}

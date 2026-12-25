@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { resolveProductImage } from "@/lib/adapters";
 import {
   calculateCartTotals,
   getCartItemAvailableStock,
   isCartItemAvailable,
 } from "@/lib/cart";
-import { formatPosterPrice, framePhoto, productLabel } from "@/lib/showcase";
+import { formatPosterPrice, formatWeight, framePhoto, productLabel } from "@/lib/showcase";
 import type { CartItemWithProduct } from "@/types/database";
 import { useCartDrawer } from "./CartDrawerProvider";
+import Notice from "./Notice";
 import PageHeader from "./PageHeader";
 import ProductPhoto from "./ProductPhoto";
 import SloganBand from "./SloganBand";
+import SummaryReceipt from "./SummaryReceipt";
 import Tape from "./Tape";
 import shared from "./Jalanan.module.css";
 import styles from "./CartPage.module.css";
@@ -104,25 +105,15 @@ function Summary({ items }: { items: CartItemWithProduct[] }) {
   const canCheckOut = items.every(isCartItemAvailable);
 
   return (
-    <aside className={styles.summary} aria-labelledby="ringkasan">
-      <h2 id="ringkasan" className={shared.gothic}>Total</h2>
-      <dl>
-        <div>
-          <dt>Subtotal ({totals.itemCount} barang)</dt>
-          <dd>{formatPosterPrice(totals.subtotal)}</dd>
-        </div>
-        <div>
-          <dt>Total berat</dt>
-          <dd>{totals.totalWeight.toLocaleString("id-ID", { maximumFractionDigits: 2 })} kg</dd>
-        </div>
-        <div>
-          <dt>Ongkir</dt>
-          <dd>Dihitung waktu checkout</dd>
-        </div>
-      </dl>
-      <p className={`${shared.gothic} ${styles.grandTotal}`}>
-        {formatPosterPrice(totals.grandTotal)}
-      </p>
+    <SummaryReceipt
+      title="Total"
+      rows={[
+        { label: `Subtotal (${totals.itemCount} barang)`, value: formatPosterPrice(totals.subtotal) },
+        { label: "Total berat", value: formatWeight(totals.totalWeight) },
+        { label: "Ongkir", value: "Dihitung waktu checkout" },
+      ]}
+      total={formatPosterPrice(totals.grandTotal)}
+    >
       {canCheckOut ? (
         <Link href="/checkout" className={shared.cta}>Checkout</Link>
       ) : (
@@ -132,17 +123,7 @@ function Summary({ items }: { items: CartItemWithProduct[] }) {
         </>
       )}
       <Link href="/shop" className={shared.receiptLink}>Lanjut belanja</Link>
-    </aside>
-  );
-}
-
-function Notice({ text, children }: { text: string; children?: ReactNode }) {
-  return (
-    <div className={`${styles.notice} ${shared.paper}`}>
-      <Tape top={-24} left="50%" rotate={-3} />
-      <p className={shared.block} role="status">{text}</p>
-      {children}
-    </div>
+    </SummaryReceipt>
   );
 }
 
