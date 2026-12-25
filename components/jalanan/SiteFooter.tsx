@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { whatsappHref } from "@/lib/home-showcase";
+import { whatsappHref } from "@/lib/showcase";
 import { safeNavigationHref } from "@/lib/safe-url";
 import logo from "@/public/jalanan/logo-putih.webp";
 import type { WebsiteSettings } from "@/types/database";

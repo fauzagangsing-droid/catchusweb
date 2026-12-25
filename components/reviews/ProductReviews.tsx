@@ -20,6 +20,15 @@ type ReviewResponse = {
   error?: string;
 };
 
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className={styles.stars} role="img" aria-label={`${rating} dari 5 bintang`}>
+      {"★".repeat(rating)}
+      {"☆".repeat(5 - rating)}
+    </span>
+  );
+}
+
 export default function ProductReviews({ productId }: { productId: string }) {
   const [data, setData] = useState<ReviewResponse>({
     averageRating: 0,
@@ -120,23 +129,29 @@ export default function ProductReviews({ productId }: { productId: string }) {
   const showForm = data.canReview || Boolean(editingId);
 
   return (
-    <section className={styles.section} id="reviews">
+    <section className={styles.section} id="reviews" aria-labelledby="reviews-heading">
       <div className={styles.header}>
         <div>
-          <span>Customer Reviews</span>
-          <h2>
-            {"★".repeat(Math.round(data.averageRating))}
-            {"☆".repeat(5 - Math.round(data.averageRating))}
-          </h2>
-          <p>
-            {data.averageRating.toFixed(1)} ({data.reviewCount} Reviews)
-          </p>
+          <h2 id="reviews-heading">Kata yang udah beli</h2>
+          {data.reviewCount > 0 && (
+            <p>
+              <Stars rating={Math.round(data.averageRating)} />{" "}
+              {data.averageRating.toLocaleString("id-ID", { minimumFractionDigits: 1 })} dari{" "}
+              {data.reviewCount} ulasan
+            </p>
+          )}
         </div>
-        <select value={sort} onChange={(event) => setSort(event.target.value)}>
-          <option value="newest">Newest</option>
-          <option value="highest">Highest</option>
-          <option value="lowest">Lowest</option>
-        </select>
+        {data.reviewCount > 0 && (
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+            aria-label="Urutkan ulasan"
+          >
+            <option value="newest">Terbaru</option>
+            <option value="highest">Bintang tertinggi</option>
+            <option value="lowest">Bintang terendah</option>
+          </select>
+        )}
       </div>
 
       {error && (
@@ -147,14 +162,15 @@ export default function ProductReviews({ productId }: { productId: string }) {
 
       {showForm && (
         <form className={styles.form} onSubmit={submit}>
-          <h3>{editingId ? "Edit Review" : "Write a Review"}</h3>
-          <div className={styles.stars}>
+          <h3>{editingId ? "Ubah ulasan" : "Tulis ulasan"}</h3>
+          <div className={styles.starPicker} role="group" aria-label="Jumlah bintang">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
                 type="button"
                 key={value}
                 onClick={() => setRating(value)}
-                aria-label={`${value} stars`}
+                aria-label={`${value} bintang`}
+                aria-pressed={value === rating}
               >
                 {value <= rating ? "★" : "☆"}
               </button>
@@ -167,40 +183,32 @@ export default function ProductReviews({ productId }: { productId: string }) {
             maxLength={2000}
             required
             rows={4}
-            placeholder="Bagikan pengalaman Anda..."
+            aria-label="Isi ulasan"
+            placeholder="Gimana barangnya?"
           />
-          <button type="submit" disabled={saving}>
-            {saving ? "Menyimpan..." : "Simpan Review"}
+          <button type="submit" className={styles.submit} disabled={saving}>
+            {saving ? "Menyimpan..." : "Simpan ulasan"}
           </button>
         </form>
       )}
 
-      {!showForm && !ownReview && (
-        <p className={styles.eligibility}>
-          Hanya pembeli terverifikasi yang dapat memberi review.
-        </p>
-      )}
-
       {loading ? (
-        <div className={styles.loading}>Memuat review...</div>
+        <p className={styles.note}>Memuat ulasan...</p>
       ) : (
-        <div className={styles.list}>
-          {data.reviews.length === 0 ? (
-            <p>Belum ada review.</p>
-          ) : (
-            data.reviews.map((item) => (
+        <>
+          {data.reviews.length === 0 && !error && <p className={styles.note}>Belum ada ulasan.</p>}
+          {!showForm && !ownReview && (
+            <p className={styles.note}>Cuma pembeli terverifikasi yang bisa kasih ulasan.</p>
+          )}
+          <div className={styles.list}>
+            {data.reviews.map((item) => (
               <article key={item.id}>
-                <div>
+                <div className={styles.reviewHead}>
                   <strong>{item.reviewerName}</strong>
-                  <span>
-                    {"★".repeat(item.rating)}
-                    {"☆".repeat(5 - item.rating)}
-                  </span>
+                  <Stars rating={item.rating} />
                 </div>
                 <p>{item.review}</p>
-                <small>
-                  {new Date(item.created_at).toLocaleDateString("id-ID")}
-                </small>
+                <small>{new Date(item.created_at).toLocaleDateString("id-ID")}</small>
                 {item.isOwn && (
                   <div className={styles.actions}>
                     <button
@@ -211,21 +219,21 @@ export default function ProductReviews({ productId }: { productId: string }) {
                         setReview(item.review);
                       }}
                     >
-                      Edit
+                      Ubah
                     </button>
                     <button
                       type="button"
                       onClick={() => void remove(item.id)}
                       disabled={saving}
                     >
-                      Delete
+                      Hapus
                     </button>
                   </div>
                 )}
               </article>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        </>
       )}
 
       {toast && (

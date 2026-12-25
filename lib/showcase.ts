@@ -1,13 +1,24 @@
+import type { StaticImageData } from "next/image";
 import { formatRupiah, resolveProductImage } from "@/lib/adapters";
 import { safeNavigationHref } from "@/lib/safe-url";
 import { normalizeWhatsAppPhone } from "@/lib/whatsapp";
+import detailPhoto from "@/public/jalanan/foto-jeruji.jpg";
+import cucModel from "@/public/jalanan/model-cuc-chrome.webp";
+import rulerModel from "@/public/jalanan/model-ruler-penuh.webp";
 import type { ProductSize, ProductWithRelations } from "@/types/database";
 
 /**
- * Presentation settings for the homepage. Only wording, order and picture
+ * Presentation settings for the storefront. Only wording, order and picture
  * framing live here. Price, stock, sizes and photos always come from the
  * product data.
  */
+export interface ShowcaseArt {
+  src: StaticImageData;
+  alt: string;
+}
+
+export type PosterColor = "red" | "paper" | "blue";
+
 interface ProductDisplay {
   /** Short name for posters. Falls back to a cleaned-up product name. */
   label: string;
@@ -17,6 +28,21 @@ interface ProductDisplay {
   ratio?: number;
   /** Enlarges photos that have a wide empty margin around the product. */
   zoom?: number;
+  color?: PosterColor;
+  /** Selling line on the product page while there is no short description. */
+  note?: string;
+  /** Headline on the product page, one entry per line. */
+  headline?: string[];
+  /** Headline size in vw on wide and on narrow screens. */
+  headlineSize?: [wide: number, narrow: number];
+  /** Cut-out person on the product page, instead of the store photo. */
+  model?: ShowcaseArt;
+  /** Extra picture taped to the product page. */
+  extraPhoto?: ShowcaseArt;
+  /** The store photo has a transparent background and needs no frame. */
+  cutout?: boolean;
+  /** Graffiti next to the product. Low or empty stock replaces it. */
+  tag?: string;
 }
 
 const RULER = "catchus-club-f-ck-the-ruler";
@@ -26,10 +52,43 @@ const CUC_CHROME = "catchus-cuc-chrome";
 const GREAT_PROGRESS = "Catchus-club-the-great-progress-tshirt";
 
 const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
-  [RULER]: { label: "Ruler tee", ratio: 804 / 628 },
-  [HOODIE]: { label: "Hoodie", info: "330 GSM, oversize", ratio: 763 / 774 },
-  [BEANIE]: { label: "Beanie", ratio: 713 / 624, zoom: 1.5 },
-  [CUC_CHROME]: { label: "C.U.C CHROME" },
+  [RULER]: {
+    label: "Ruler tee",
+    ratio: 804 / 628,
+    color: "red",
+    note: "Boxy, hitam pekat. Cotton 16s 100%, sablon plastisol yang nggak bikin gerah.",
+    headline: ["F*ck", "the", "ruler"],
+    headlineSize: [21, 39],
+    model: { src: rulerModel, alt: "Model pakai kaos F*CK THE RULER, tangan di kepala" },
+    tag: "boxy fit",
+  },
+  [HOODIE]: {
+    label: "Hoodie",
+    info: "330 GSM, oversize",
+    ratio: 763 / 774,
+    color: "paper",
+    note: "Oversize, fleece 330 GSM.",
+    headline: ["Hoo", "die"],
+    headlineSize: [33, 60],
+    extraPhoto: { src: detailPhoto, alt: "Punggung hoodie Catchus dari balik jeruji" },
+    cutout: true,
+    tag: "oversize",
+  },
+  [BEANIE]: {
+    label: "Beanie",
+    ratio: 713 / 624,
+    zoom: 1.5,
+    color: "blue",
+    note: "Beanie rajut hitam, logo Inverted Cross di depan.",
+    headline: ["Bea", "nie"],
+    headlineSize: [33, 62],
+    cutout: true,
+  },
+  [CUC_CHROME]: {
+    label: "C.U.C CHROME",
+    model: { src: cucModel, alt: "Model pakai kaos C.U.C CHROME" },
+    tag: "boxy fit",
+  },
   [GREAT_PROGRESS]: { label: "The Great Progress", zoom: 1.12 },
 };
 
@@ -41,6 +100,9 @@ const RACK_LIMIT = 3;
 /** Named first in the sold-out section while they are out of stock. */
 const SOLD_OUT_ORDER = [CUC_CHROME, GREAT_PROGRESS];
 const LOW_STOCK_LIMIT = 5;
+/** Products suggested at the bottom of a product page. */
+const COMPLETE_LIMIT = 2;
+const POSTER_COLORS: PosterColor[] = ["red", "paper", "blue"];
 const SIZE_ORDER: ProductSize[] = ["S", "M", "L", "XL"];
 const MIN_PHONE_DIGITS = 9;
 
@@ -84,9 +146,12 @@ export interface ShowcaseProduct {
   imageZoom: number;
   price: string;
   priceTag: string;
+  color: PosterColor | null;
+  stock: number;
   info: string;
   sizes: SizeOption[];
   inStock: boolean;
+  isLowStock: boolean;
 }
 
 export interface LookbookSpot {
@@ -163,13 +228,15 @@ function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
   const inStock =
     sizes.length > 0 ? sizes.some((size) => size.available) : product.stock > 0;
 
+  const isLowStock = inStock && product.stock <= LOW_STOCK_LIMIT;
+
   let info = display?.info ?? `Stok ${product.stock}`;
   if (sizes.length > 0) {
     info = sizes
       .filter((size) => size.available)
       .map((size) => size.size)
       .join(" ");
-  } else if (product.stock <= LOW_STOCK_LIMIT) {
+  } else if (isLowStock) {
     info = `Sisa ${product.stock}`;
   }
 
@@ -183,9 +250,12 @@ function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
     imageZoom: display?.zoom ?? 1,
     price: formatPosterPrice(product.price),
     priceTag: formatPriceTag(product.price),
+    color: display?.color ?? null,
+    stock: product.stock,
     info,
     sizes,
     inStock,
+    isLowStock,
   };
 }
 
@@ -262,5 +332,112 @@ export function buildHomeShowcase(
       products.filter((product) => !isReady(product)),
       whatsapp
     ),
+  };
+}
+
+export interface ProductPageShowcase {
+  product: ShowcaseProduct;
+  headline: string[];
+  headlineSize: [wide: number, narrow: number];
+  model: ShowcaseArt | null;
+  extraPhoto: ShowcaseArt | null;
+  isCutout: boolean;
+  note: string | null;
+  tag: string;
+  /** Previous price and discount, while the product is on sale. */
+  sale: { price: string; discount: string } | null;
+  restockHref: string | null;
+  suggestions: ShowcaseProduct[];
+}
+
+/** Breaks a name into poster lines that are about as wide as its longest word. */
+function splitHeadline(label: string): string[] {
+  const words = label.split(" ").filter((word) => word !== "-");
+  const lineLength = Math.max(...words.map((word) => word.length)) + 1;
+  return words.reduce<string[]>((lines, word) => {
+    const last = lines[lines.length - 1];
+    if (last && last.length + 1 + word.length <= lineLength) {
+      return [...lines.slice(0, -1), `${last} ${word}`];
+    }
+    return [...lines, word];
+  }, []);
+}
+
+const HEADLINE_LINE_HEIGHT = 0.9;
+
+/** Approximate width of a line in the headline font, in em. */
+function headlineWidth(line: string): number {
+  return Array.from(line).reduce((width, letter) => {
+    if (/[mw]/i.test(letter)) return width + 0.64;
+    return width + (/[\s.,'i-]/i.test(letter) ? 0.25 : 0.46);
+  }, 0);
+}
+
+/** Largest headline that stays inside its part of the poster, in vw. */
+function fitHeadline(lines: string[]): [number, number] {
+  const width = Math.max(...lines.map(headlineWidth));
+  const height = lines.length * HEADLINE_LINE_HEIGHT;
+  return [
+    Math.min(56 / width, 57 / height, 33),
+    Math.min(90 / width, 115 / height, 60),
+  ];
+}
+
+function resolveTag(product: ShowcaseProduct, tag: string | undefined): string {
+  if (!product.inStock) return "habis";
+  if (product.isLowStock) return `sisa ${product.stock}`;
+  return tag ?? "ready";
+}
+
+function buildSuggestions(
+  products: ProductWithRelations[],
+  current: ProductWithRelations
+): ShowcaseProduct[] {
+  const others = sortBySlugs(products, RACK_ORDER)
+    .filter((product) => product.id !== current.id)
+    .map(toShowcaseProduct);
+  // Sold-out products only fill the gaps.
+  return [
+    ...others.filter((product) => product.inStock),
+    ...others.filter((product) => !product.inStock),
+  ]
+    .slice(0, COMPLETE_LIMIT)
+    .map((product, index) => ({
+      ...product,
+      color: product.color ?? POSTER_COLORS[index],
+    }));
+}
+
+export function buildProductPageShowcase(
+  current: ProductWithRelations,
+  products: ProductWithRelations[],
+  whatsapp: string | null
+): ProductPageShowcase {
+  const display = PRODUCT_DISPLAY[current.slug];
+  const product = toShowcaseProduct(current);
+  const { compare_price: comparePrice, price } = current;
+  const summary = current.short_description?.trim();
+  const headline = display?.headline ?? splitHeadline(product.label);
+
+  return {
+    product,
+    headline,
+    headlineSize: display?.headlineSize ?? fitHeadline(headline),
+    model: display?.model ?? null,
+    extraPhoto: display?.extraPhoto ?? null,
+    // The catalogue pictures that ship with the site are all transparent.
+    isCutout: display?.cutout ?? product.image.startsWith("/images/"),
+    // Several products repeat their own name as the short description.
+    note: summary && summary !== current.name ? summary : display?.note ?? null,
+    tag: resolveTag(product, display?.tag),
+    sale:
+      comparePrice && comparePrice > price
+        ? {
+            price: formatPosterPrice(comparePrice),
+            discount: `${Math.round((1 - price / comparePrice) * 100)}%`,
+          }
+        : null,
+    restockHref: whatsappHref(whatsapp, restockMessage([product.label])),
+    suggestions: buildSuggestions(products, current),
   };
 }

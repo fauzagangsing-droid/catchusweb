@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { ShowcaseProduct } from "@/lib/home-showcase";
+import type { ShowcaseProduct } from "@/lib/showcase";
+import ProductPhoto from "./ProductPhoto";
 import RackAction, { TakenMark } from "./RackAction";
 import Tape from "./Tape";
 import styles from "./Jalanan.module.css";
@@ -15,18 +15,11 @@ function Poster({ product, color }: { product: ShowcaseProduct; color: string })
       <h3 className={`${styles.block} ${styles.posterName} ${product.label.length > 10 ? styles.posterNameLong : ""}`}>
         {product.label}
       </h3>
-      <div className={styles.posterImage} style={{ aspectRatio: product.imageRatio }}>
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="(max-width: 760px) 100vw, 33vw"
-          style={{
-            objectFit: product.imageZoom > 1 ? "cover" : "contain",
-            scale: product.imageZoom,
-          }}
-        />
-      </div>
+      <ProductPhoto
+        product={product}
+        className={styles.posterImage}
+        sizes="(max-width: 760px) 100vw, 33vw"
+      />
       <span className={`${styles.gothic} ${styles.posterPrice}`} aria-hidden="true">
         {product.priceTag}
       </span>

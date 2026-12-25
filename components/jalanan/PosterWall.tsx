@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { resolveProductImage } from "@/lib/adapters";
-import { productLabel } from "@/lib/home-showcase";
+import { productLabel } from "@/lib/showcase";
 import { isExternalNavigationHref, safeNavigationHref } from "@/lib/safe-url";
 import type {
   Banner,

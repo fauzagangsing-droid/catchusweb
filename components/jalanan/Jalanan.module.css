@@ -232,6 +232,14 @@ body:has(.page) {
   background: var(--red);
 }
 
+.navOnColor {
+  color: #fff;
+}
+
+.productPhoto {
+  position: relative;
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -409,7 +417,6 @@ body:has(.page) {
 }
 
 .posterImage {
-  position: relative;
   z-index: 2;
   width: 112%;
   margin: 1vw -6% 0;

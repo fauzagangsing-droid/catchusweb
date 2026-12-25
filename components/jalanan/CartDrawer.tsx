@@ -9,7 +9,7 @@ import {
   getCartItemAvailableStock,
   isCartItemAvailable,
 } from "@/lib/cart";
-import { formatPosterPrice, productLabel } from "@/lib/home-showcase";
+import { formatPosterPrice, productLabel } from "@/lib/showcase";
 import type { CartItemWithProduct } from "@/types/database";
 import { useCartDrawer } from "./CartDrawerProvider";
 import PaperDialog from "./PaperDialog";

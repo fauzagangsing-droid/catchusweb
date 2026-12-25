@@ -1,16 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ShowcaseProduct } from "@/lib/home-showcase";
+import type { ShowcaseProduct } from "@/lib/showcase";
 import logo from "@/public/jalanan/logo-hitam.webp";
 import model from "@/public/jalanan/model-ruler-hero.webp";
 import spray from "@/public/jalanan/semprotan-merah.webp";
 import SiteNav from "./SiteNav";
+import SloganBand from "./SloganBand";
 import Tape from "./Tape";
 import styles from "./Jalanan.module.css";
-
-const SLOGANS = ["Be yourself", "Never surrender", "Catchus Club"];
-/** Enough copies to keep the band filled on wide screens while it scrolls. */
-const BAND_COPIES = 8;
 
 interface HeroPosterProps {
   brandName: string;
@@ -45,17 +42,7 @@ export default function HeroPoster({ brandName, logoUrl, product }: HeroPosterPr
           </Link>
         )}
       </section>
-      <div className={styles.band} aria-hidden="true">
-        <div className={styles.bandRun}>
-          {Array.from({ length: BAND_COPIES }, (_, copy) => (
-            <span key={copy}>
-              {SLOGANS.map((slogan) => (
-                <span key={slogan}>{slogan} <i>✕</i> </span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
+      <SloganBand />
     </>
   );
 }

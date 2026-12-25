@@ -1,22 +1,190 @@
-.section { margin-top: 64px; padding: clamp(22px,4vw,38px); border-radius: 16px; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.06); }
-.header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
-.header span { color:#888; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-.header h2 { margin-top:8px; color:#f5a000; letter-spacing:3px; }
-.header p { margin-top:4px; color:#555; }
-.header select { padding:10px 12px; border:1px solid #ccc; border-radius:8px; background:#fff; }
-.form { margin-top:24px; padding:18px; display:grid; gap:12px; border:1px solid #e3e3e3; border-radius:12px; }
-.stars { display:flex; gap:3px; }
-.stars button { padding:0; border:0; background:none; color:#f5a000; font-size:25px; cursor:pointer; }
-.form textarea { padding:12px; border:1px solid #ccc; border-radius:8px; font:inherit; resize:vertical; }
-.form > button { min-height:42px; border:0; border-radius:8px; background:#111; color:#fff; font-weight:700; }
-.list { margin-top:24px; display:grid; gap:14px; }
-.list article { padding:17px; border:1px solid #e5e5e5; border-radius:11px; }
-.list article > div:first-child { display:flex; justify-content:space-between; gap:15px; }
-.list article span { color:#f5a000; }
-.list article p { margin-top:10px; color:#444; line-height:1.65; white-space:pre-wrap; }
-.list article small { margin-top:9px; display:block; color:#999; }
-.actions { margin-top:12px; display:flex; gap:8px; }
-.actions button { padding:7px 11px; border:1px solid #ccc; border-radius:7px; background:#fff; cursor:pointer; }
-.error { margin-top:15px; color:#a51d2d; }.loading,.eligibility { margin-top:20px; color:#777; }
-.toast { position:fixed; right:20px; bottom:20px; z-index:100; padding:13px 16px; border-radius:9px; background:#111; color:#fff; }
-@media(max-width:600px){.header{align-items:flex-start;flex-direction:column}.header select{width:100%}}
+/* Uses the colours and fonts set by .page in Jalanan.module.css. */
+
+.section {
+  grid-area: reviews;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header h2 {
+  font: 400 clamp(34px, 3.6vw, 52px) / 1 var(--block);
+  text-transform: uppercase;
+}
+
+.header p {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.section .stars {
+  color: #ff5a50;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.section select {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 3px solid var(--light);
+  border-radius: 0;
+  background: var(--black);
+  color: #fff;
+  font-size: 16px;
+}
+
+.error {
+  margin-top: 18px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--red-text);
+  font-weight: 800;
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 18px;
+}
+
+.form,
+.list article {
+  background: #fff;
+  box-shadow: 0 8px 18px #0008;
+  color: var(--black);
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  padding: 24px;
+  transform: rotate(-0.6deg);
+}
+
+.form h3 {
+  font: 400 27px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.starPicker {
+  display: flex;
+}
+
+.section .starPicker button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.section textarea {
+  padding: 12px;
+  border: 3px solid var(--black);
+  border-radius: 0;
+  background: #fff;
+  color: var(--black);
+  font: inherit;
+  resize: vertical;
+}
+
+.section .submit {
+  min-height: 54px;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font: 400 22px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.section .submit:hover:not(:disabled) {
+  background: var(--black);
+}
+
+.section .submit:disabled {
+  opacity: 0.55;
+}
+
+.list {
+  display: grid;
+  gap: 22px;
+  margin-top: 28px;
+}
+
+.list article {
+  padding: 20px 22px;
+  transform: rotate(-0.7deg);
+}
+
+.list article:nth-child(even) {
+  margin-left: 4%;
+  transform: rotate(0.8deg);
+}
+
+.reviewHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.list .stars {
+  color: var(--red);
+}
+
+.list article p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.section .actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 3px solid var(--black);
+  background: transparent;
+  font: 400 18px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.section .actions button:hover:not(:disabled) {
+  background: var(--black);
+  color: #fff;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  right: 20px;
+  bottom: 20px;
+  padding: 14px 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px #0008;
+  color: var(--black);
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .section select {
+    width: 100%;
+  }
+
+  .toast {
+    right: auto;
+    bottom: 170px;
+    left: 5vw;
+  }
+}

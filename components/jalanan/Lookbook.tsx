@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { LookbookSpot } from "@/lib/home-showcase";
+import type { LookbookSpot } from "@/lib/showcase";
 import circle from "@/public/jalanan/coretan-lingkaran.webp";
 import groupPhoto from "@/public/jalanan/foto-lookbook.jpg";
 import outfitPhoto from "@/public/jalanan/foto-full-outfit.jpg";
 import type { ProductSize } from "@/types/database";
 import { useCartDrawer } from "./CartDrawerProvider";
+import SizePicker from "./SizePicker";
 import Tape from "./Tape";
 import styles from "./Jalanan.module.css";
 
@@ -37,25 +38,14 @@ function BuyCard({ spot }: { spot: LookbookSpot }) {
       <p>{spot.note} {product.inStock ? product.price : "Habis."}</p>
       {product.inStock ? (
         <>
-          {product.sizes.length > 0 && (
-            <div className={styles.sizes} role="group" aria-label="Pilih ukuran">
-              {product.sizes.map((option) => (
-                <button
-                  key={option.size}
-                  type="button"
-                  aria-pressed={size === option.size}
-                  aria-label={option.available ? undefined : `${option.size}, habis`}
-                  disabled={!option.available}
-                  onClick={() => {
-                    setSize(option.size);
-                    setError(null);
-                  }}
-                >
-                  {option.size}
-                </button>
-              ))}
-            </div>
-          )}
+          <SizePicker
+            options={product.sizes}
+            selected={size}
+            onSelect={(nextSize) => {
+              setSize(nextSize);
+              setError(null);
+            }}
+          />
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button type="button" className={styles.cta} onClick={handleAdd} disabled={pending}>
             {pending ? "Bentar..." : "Masukkan keranjang"}

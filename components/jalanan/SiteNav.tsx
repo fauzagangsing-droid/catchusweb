@@ -18,6 +18,8 @@ const SECTION_LINKS = [
 interface SiteNavProps {
   brandName: string;
   logoUrl: string | null;
+  /** White links, for pages that start with a coloured poster. */
+  onColor?: boolean;
 }
 
 function SiteMenu({ onClose }: { onClose: () => void }) {
@@ -46,14 +48,14 @@ function SiteMenu({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function SiteNav({ brandName, logoUrl }: SiteNavProps) {
+export default function SiteNav({ brandName, logoUrl, onColor = false }: SiteNavProps) {
   const { itemCount } = useCart();
   const { openCart } = useCartDrawer();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
-      <header className={styles.nav}>
+      <header className={`${styles.nav} ${onColor ? styles.navOnColor : ""}`}>
         <nav aria-label="Menu utama">
           {logoUrl && (
             // Admin-configured logos may use any public host, which cannot be
@@ -62,7 +64,7 @@ export default function SiteNav({ brandName, logoUrl }: SiteNavProps) {
             <img src={logoUrl} alt={brandName} className={styles.navLogo} />
           )}
           {SECTION_LINKS.map((link) => (
-            <a key={link.href} href={link.href.slice(1)}>{link.label}</a>
+            <Link key={link.href} href={link.href}>{link.label}</Link>
           ))}
           <Link href="/shop" className={styles.wideOnly}>Shop</Link>
         </nav>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { ShowcaseProduct } from "@/lib/home-showcase";
+import type { ShowcaseProduct } from "@/lib/showcase";
 import { useCartDrawer } from "./CartDrawerProvider";
 import styles from "./Jalanan.module.css";
 

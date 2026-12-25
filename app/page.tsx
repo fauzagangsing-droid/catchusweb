@@ -9,7 +9,7 @@ import Rack from "@/components/jalanan/Rack";
 import SiteFooter from "@/components/jalanan/SiteFooter";
 import SoldOut from "@/components/jalanan/SoldOut";
 import styles from "@/components/jalanan/Jalanan.module.css";
-import { buildHomeShowcase } from "@/lib/home-showcase";
+import { buildHomeShowcase } from "@/lib/showcase";
 import {
   getActiveBanners,
   getActiveCampaigns,

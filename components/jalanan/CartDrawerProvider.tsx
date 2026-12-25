@@ -36,6 +36,8 @@ interface CartDrawerContextValue {
   closeCart: () => void;
   /** Resolves to an error message, or null once the item is in the cart. */
   addItem: (productId: string, size: ProductSize | null) => Promise<string | null>;
+  /** Like addItem, but continues to the checkout. */
+  buyNow: (productId: string, size: ProductSize | null) => Promise<string | null>;
   changeQuantity: (item: CartItemWithProduct, quantity: number) => Promise<void>;
   removeItem: (item: CartItemWithProduct) => Promise<void>;
 }
@@ -110,8 +112,8 @@ export default function CartDrawerProvider({ children }: { children: ReactNode }
 
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addItem = useCallback(
-    async (productId: string, size: ProductSize | null) => {
+  const putInCart = useCallback(
+    async (productId: string, size: ProductSize | null, onAdded: () => void) => {
       try {
         const supabase = createCustomerBrowserClient();
         const {
@@ -127,10 +129,22 @@ export default function CartDrawerProvider({ children }: { children: ReactNode }
       }
       setError(null);
       await Promise.all([refreshCart(), loadCart()]);
-      setIsOpen(true);
+      onAdded();
       return null;
     },
     [loadCart, pathname, refreshCart, router]
+  );
+
+  const addItem = useCallback(
+    (productId: string, size: ProductSize | null) =>
+      putInCart(productId, size, () => setIsOpen(true)),
+    [putInCart]
+  );
+
+  const buyNow = useCallback(
+    (productId: string, size: ProductSize | null) =>
+      putInCart(productId, size, () => router.push("/checkout")),
+    [putInCart, router]
   );
 
   const editItem = useCallback(
@@ -177,6 +191,7 @@ export default function CartDrawerProvider({ children }: { children: ReactNode }
       openCart,
       closeCart,
       addItem,
+      buyNow,
       changeQuantity,
       removeItem,
     }),
@@ -189,6 +204,7 @@ export default function CartDrawerProvider({ children }: { children: ReactNode }
       openCart,
       closeCart,
       addItem,
+      buyNow,
       changeQuantity,
       removeItem,
     ]

@@ -1,0 +1,680 @@
+/* Product page in the "poster jalanan" look. Used together with the shared
+   classes in Jalanan.module.css, inside its .page wrapper. */
+
+.hiddenText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Poster ---------- */
+
+.poster {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(390px, 1fr);
+  min-height: 940px;
+}
+
+.poster.withModel {
+  min-height: 1080px;
+}
+
+.onBlue {
+  background: var(--blue);
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.stage .headline {
+  position: absolute;
+  z-index: 1;
+  top: 86px;
+  left: 3vw;
+  color: var(--red);
+  font-size: var(--size);
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+  white-space: nowrap;
+}
+
+.stage .headline > span {
+  display: block;
+}
+
+.withModel .headline {
+  top: 84px;
+  color: var(--black);
+  line-height: 0.9;
+}
+
+.onBlue .headline {
+  color: #fff;
+}
+
+.spray {
+  position: absolute;
+  z-index: 1;
+  top: 17vw;
+  left: 1vw;
+  width: 58vw;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.figure {
+  position: absolute;
+  z-index: 2;
+  bottom: 7vw;
+  left: 9vw;
+  width: 46vw;
+  filter: drop-shadow(0 16px 18px #0007);
+  transform: rotate(-4deg);
+}
+
+.withModel .figure {
+  bottom: 0;
+  left: 13vw;
+  width: 43vw;
+  height: auto;
+  filter: none;
+  transform: none;
+}
+
+.onBlue .figure {
+  bottom: 9vw;
+  width: 44vw;
+  transform: rotate(5deg);
+}
+
+.figure.framed {
+  left: 12vw;
+  width: 38vw;
+  border: 12px solid #fff;
+  background: #fff;
+}
+
+.tag {
+  z-index: 3;
+  bottom: 3vw;
+  left: 4vw;
+  font-size: 8.4vw;
+  white-space: nowrap;
+  transform: rotate(-9deg);
+}
+
+.withModel .tag {
+  bottom: 5vw;
+  left: 3vw;
+}
+
+.onBlue .tag {
+  right: -31vw;
+  bottom: 9vw;
+  left: auto;
+  font-size: 14vw;
+}
+
+.label {
+  position: relative;
+  z-index: 4;
+  align-self: start;
+  margin: 112px 4vw 70px 0;
+  padding: 30px 26px 26px;
+  outline: 2px dashed var(--black);
+  outline-offset: -10px;
+  background: #fff;
+  box-shadow: 0 10px 24px #0007;
+  transform: rotate(1deg);
+}
+
+.label h2 {
+  margin: 26px 0 6px;
+  font-size: 27px;
+}
+
+.label .discount {
+  position: absolute;
+  z-index: 3;
+  top: -22px;
+  right: -20px;
+  padding: 9px 12px;
+  background: var(--red);
+  color: #fff;
+  font: 400 26px/1 var(--block);
+  transform: rotate(8deg);
+}
+
+.priceRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.priceRow > span {
+  font-size: 118px;
+}
+
+.priceRow > p {
+  font-size: 17px;
+  text-align: right;
+}
+
+.priceRow s {
+  text-decoration: line-through 3px var(--red);
+}
+
+.note {
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+.buyBar {
+  margin-top: 18px;
+}
+
+.buyBar > * + * {
+  margin-top: 8px;
+}
+
+.otherWays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.otherWays > * {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.otherWays a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.otherWays .buyNow {
+  padding: 0 14px;
+  border: 3px solid var(--black);
+  background: transparent;
+  font: 400 20px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.otherWays .buyNow:hover:not(:disabled) {
+  background: var(--black);
+  color: #fff;
+}
+
+.otherWays .buyNow:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.extraPhoto {
+  position: absolute;
+  z-index: 3;
+  right: 5.5vw;
+  bottom: 5.6vw;
+  width: 28vw;
+  height: 21vw;
+  border: 10px solid #fff;
+  box-shadow: 0 8px 20px #0007;
+  transform: rotate(-3deg);
+}
+
+.extraPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+}
+
+/* ---------- Details ---------- */
+
+.details {
+  position: relative;
+  padding: 100px 4vw 110px;
+}
+
+.details > h2 {
+  margin-bottom: 5vw;
+  font-size: clamp(76px, 12.4vw, 190px);
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-areas:
+    "photos sheet"
+    "reviews sheet";
+  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 60px 4vw;
+}
+
+.detailsGrid.withoutPhotos {
+  grid-template-areas: "sheet reviews";
+  grid-template-rows: auto;
+}
+
+.photos {
+  display: grid;
+  grid-area: photos;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 2vw;
+}
+
+.photos figure {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 10px solid #fff;
+  background: #d9d9d4;
+  transform: rotate(1.4deg);
+}
+
+.photos figure:first-child {
+  grid-column: 1 / -1;
+  transform: rotate(-1.2deg);
+}
+
+/* With an odd number of small photos the last one gets its own row. */
+.photos figure:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+  width: 60%;
+  justify-self: center;
+}
+
+.photos figure > img {
+  object-fit: contain;
+}
+
+.sheet {
+  position: relative;
+  grid-area: sheet;
+  align-self: start;
+  padding: 30px 26px;
+  color: var(--black);
+  transform: rotate(0.8deg);
+}
+
+.sheet > nav {
+  display: flex;
+  font-weight: 700;
+}
+
+.sheet > nav a {
+  padding: 11px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sheet > nav a + a::before {
+  display: inline-block;
+  margin: 0 10px;
+  content: "/";
+}
+
+.sheet h3 {
+  margin-top: 6px;
+  font-size: clamp(32px, 3.2vw, 46px);
+  overflow-wrap: anywhere;
+}
+
+.sheet .featured {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 7px 10px;
+  background: var(--red);
+  color: #fff;
+  font: 400 18px/1 var(--block);
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.sheet dl {
+  margin-top: 18px;
+}
+
+.sheet dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 2px solid var(--black);
+}
+
+.sheet dt {
+  font-weight: 700;
+}
+
+.sheet dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.sheet h4 {
+  margin: 26px 0 6px;
+  font-size: 27px;
+}
+
+/* ---------- Suggestions ---------- */
+
+.complete {
+  position: relative;
+  padding: 90px 4vw;
+}
+
+.complete h2 {
+  margin-bottom: 2vw;
+  color: var(--light);
+  font-size: clamp(100px, 16vw, 230px);
+  transform: rotate(-2deg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4vw;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  padding: 26px;
+  box-shadow: 0 8px 18px #0008;
+  transform: rotate(-1.4deg);
+  transition: transform 0.15s;
+}
+
+.card:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.card:hover {
+  z-index: 2;
+  transform: rotate(0) scale(1.01);
+}
+
+.cards .cardRed {
+  background: var(--red);
+  color: #fff;
+}
+
+.cards .cardBlue {
+  background: var(--blue);
+  color: #fff;
+}
+
+.cardPhoto {
+  flex: 0 0 52%;
+}
+
+.card .cardPhoto + span {
+  min-width: 0;
+}
+
+.card .cardPhoto + span > span:first-child {
+  font-size: clamp(34px, 3.6vw, 48px);
+}
+
+.card .cardPhoto + span > span + span {
+  margin: 12px 0;
+  font-size: clamp(68px, 7vw, 96px);
+}
+
+.complete .allProducts {
+  position: absolute;
+  top: 9vw;
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 22px;
+  background: var(--black);
+  color: #fff;
+  font: 400 22px/1 var(--block);
+  text-transform: uppercase;
+  transform: rotate(1.5deg);
+}
+
+.complete .allProducts:hover {
+  background: var(--red);
+}
+
+/* ---------- Small tablet ---------- */
+
+/* The label keeps its width here, which leaves less room for the headline. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .stage .headline {
+    font-size: calc(var(--size) * 0.79);
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 760px) {
+  .poster,
+  .poster.withModel {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .stage {
+    height: 150vw;
+  }
+
+  .stage .headline {
+    top: 64px;
+    font-size: var(--size-narrow);
+  }
+
+  .withModel .headline {
+    top: 66px;
+    left: 4vw;
+  }
+
+  .spray {
+    top: 38vw;
+    left: -8vw;
+    width: 116vw;
+  }
+
+  .figure {
+    bottom: 17vw;
+    width: 84vw;
+  }
+
+  .withModel .figure {
+    left: 13vw;
+    width: 82vw;
+  }
+
+  .onBlue .figure {
+    bottom: 20vw;
+    width: 82vw;
+  }
+
+  .figure.framed {
+    left: 14vw;
+    width: 72vw;
+  }
+
+  .tag,
+  .onBlue .tag {
+    right: auto;
+    bottom: 14vw;
+    left: 4vw;
+    font-size: 17vw;
+  }
+
+  .withModel .tag {
+    bottom: 15vw;
+    left: 4vw;
+  }
+
+  /* No stacking context here, so the fixed buy bar stays above the sections
+     that follow. */
+  .label {
+    z-index: auto;
+    margin: -8vw 4vw 50px;
+    transform: none;
+  }
+
+  .label .discount {
+    right: -8px;
+  }
+
+  .buyBar {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: 12px 4vw calc(16px + env(safe-area-inset-bottom));
+    border-top: 4px solid var(--black);
+    background: #fff;
+  }
+
+  .extraPhoto {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 80vw;
+    height: 62vw;
+    margin: 0 auto 24vw;
+    border-width: 8px;
+  }
+
+  .details {
+    padding: 80px 5vw 90px;
+  }
+
+  .details > h2 {
+    margin-bottom: 11vw;
+  }
+
+  .detailsGrid {
+    grid-template-areas:
+      "photos"
+      "sheet"
+      "reviews";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 50px;
+  }
+
+  .detailsGrid.withoutPhotos {
+    grid-template-areas:
+      "sheet"
+      "reviews";
+  }
+
+  .photos {
+    gap: 34px 4vw;
+  }
+
+  .photos figure {
+    border-width: 8px;
+  }
+
+  .complete {
+    padding: 80px 5vw 90px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .complete .allProducts {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-top: 44px;
+  }
+
+  /* Room for the fixed buy bar. */
+  .root footer {
+    padding-bottom: 180px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage .headline {
+    animation: slap 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  .spray {
+    animation: fade 0.3s 0.25s backwards;
+  }
+
+  .figure {
+    animation: rise 0.5s 0.35s cubic-bezier(0.16, 0.9, 0.3, 1) backwards;
+  }
+
+  .tag {
+    animation: slap 0.2s 0.8s backwards;
+  }
+
+  .label {
+    animation: hang 0.35s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+}
+
+@keyframes slap {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 30%;
+  }
+}
+
+@keyframes hang {
+  from {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+}

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { SoldOutShowcase } from "@/lib/home-showcase";
+import type { SoldOutShowcase } from "@/lib/showcase";
 import cross from "@/public/jalanan/coretan-silang.webp";
 import model from "@/public/jalanan/model-cuc-chrome.webp";
 import Tape from "./Tape";
