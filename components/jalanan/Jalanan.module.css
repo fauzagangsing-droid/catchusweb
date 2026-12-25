@@ -1,0 +1,1608 @@
+/* "Poster jalanan" storefront look. Everything is scoped under .page so the
+   pages that still use the previous design keep their own styles. */
+
+body:has(.page) {
+  background: #0f0f0f;
+}
+
+.page {
+  --black: #0f0f0f;
+  --red: #c8161d;
+  --red-text: #a01016;
+  --blue: #1243d6;
+  --light: #f1f1ed;
+  --gothic: var(--font-pirata), serif;
+  --block: var(--font-anton), sans-serif;
+  --graffiti: var(--font-tag), cursive;
+
+  overflow-x: clip;
+  color: var(--black);
+  color-scheme: light;
+  font: 500 16px/1.4 var(--font-archivo), sans-serif;
+  letter-spacing: normal;
+}
+
+.page :where(*) {
+  font-family: inherit;
+}
+
+.page :where(img) {
+  max-width: none;
+}
+
+.page :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page :where(button) {
+  color: inherit;
+  cursor: pointer;
+}
+
+.page :where(a, button) {
+  touch-action: manipulation;
+}
+
+.page :where(:focus-visible) {
+  outline: 3px solid transparent;
+  box-shadow: 0 0 0 3px #0a0a0a, 0 0 0 6px #fff;
+}
+
+/* ---------- Textures and lettering ---------- */
+
+.paper {
+  background: #e9e9e5 url("/jalanan/tekstur-kertas.webp") 0 0 / 1200px;
+}
+
+.toner {
+  background: #101010 url("/jalanan/tekstur-hitam.webp") 0 0 / 1200px;
+  color: var(--light);
+}
+
+.wall {
+  background: #777 url("/jalanan/tekstur-tembok.webp") 50% 0 / 1500px;
+}
+
+.gothic {
+  display: block;
+  font-family: var(--gothic);
+  font-weight: 400;
+  line-height: 0.78;
+}
+
+.block {
+  display: block;
+  font-family: var(--block);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.graffiti {
+  position: absolute;
+  display: block;
+  color: #fff;
+  font-family: var(--graffiti);
+  font-weight: 400;
+  line-height: 0.86;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em var(--black);
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font: 400 23px/1 var(--block);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.cta:hover:not(:disabled) {
+  background: var(--black);
+}
+
+.cta:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tape {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  aspect-ratio: 420 / 96;
+  background: url("/jalanan/selotip.webp") 50% 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.torn {
+  position: absolute;
+  top: -54px;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 90px;
+  background: url("/jalanan/sobekan-hitam.webp") 0 0 / 2400px 90px repeat-x;
+  pointer-events: none;
+}
+
+.tornShifted {
+  background-position-x: -300px;
+}
+
+/* Black paper hanging over the section below it. */
+.tornDown {
+  top: -36px;
+  transform: scaleY(-1);
+}
+
+.error {
+  margin: 10px 0 0;
+  color: var(--red-text);
+  font-weight: 800;
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+}
+
+.narrowOnly {
+  display: none;
+}
+
+/* ---------- Navigation ---------- */
+
+.nav {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 3vw;
+  font: 400 19px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.nav > * {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.nav a,
+.menuButton {
+  padding: 13px 0;
+}
+
+.nav a:hover,
+.menuButton:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+}
+
+.navLogo {
+  width: auto;
+  height: 44px;
+}
+
+.menuButton {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-transform: inherit;
+}
+
+.menuBars {
+  display: none;
+  width: 24px;
+  height: 18px;
+  border: solid currentColor;
+  border-width: 3px 0;
+  background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 3px no-repeat;
+}
+
+.cartButton {
+  padding: 13px 16px;
+  border: 0;
+  background: var(--black);
+  color: #fff;
+  font: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  transform: rotate(1.5deg);
+}
+
+.nav .cartButton {
+  color: #fff;
+}
+
+.cartButton:hover {
+  background: var(--red);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  height: 66vw;
+  overflow: hidden;
+}
+
+.heroLogo,
+.heroSpray,
+.heroModel {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.heroLogo {
+  top: 6vw;
+  left: 1.5vw;
+  width: 97vw;
+}
+
+.heroSpray {
+  top: 7vw;
+  left: 21vw;
+  width: 60vw;
+  mix-blend-mode: multiply;
+}
+
+.heroModel {
+  top: 5.5vw;
+  left: 27.5vw;
+  width: 46vw;
+}
+
+.heroTagLeft {
+  top: 41vw;
+  left: 2vw;
+  font-size: 8.6vw;
+  transform: rotate(-8deg);
+}
+
+.heroTagRight {
+  top: 43vw;
+  left: 61vw;
+  font-size: 8.7vw;
+  transform: rotate(-6deg);
+}
+
+.sticker {
+  position: absolute;
+  z-index: 5;
+  top: 6.6vw;
+  right: 1.6vw;
+  display: block;
+  width: 184px;
+  padding: 13px;
+  background: #fff;
+  box-shadow: 0 5px 12px #0006;
+  transform: rotate(6deg);
+}
+
+.sticker .block {
+  font-size: 30px;
+}
+
+.sticker .gothic {
+  margin: 10px 0 12px;
+  font-size: 72px;
+}
+
+.sticker .cta {
+  min-height: 48px;
+  font-size: 20px;
+}
+
+.sticker:hover .cta {
+  background: var(--black);
+}
+
+.band {
+  position: relative;
+  z-index: 6;
+  width: 106%;
+  margin: -34px 0 -26px -3%;
+  padding: 14px 0;
+  border: solid #fff;
+  border-width: 4px 0;
+  background: var(--black);
+  color: #fff;
+  font: 400 26px/1 var(--block);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-1.4deg);
+}
+
+.band i {
+  margin: 0 0.45em;
+  color: #ff5a50;
+  font-style: normal;
+}
+
+.bandRun {
+  display: inline-flex;
+  white-space: pre;
+}
+
+/* ---------- Rack ---------- */
+
+.rack {
+  position: relative;
+  padding: 110px 4vw 120px;
+}
+
+.rack h2 {
+  margin: 0 0 -0.6vw -1vw;
+  color: var(--light);
+  font-size: 21vw;
+  transform: rotate(-3deg);
+}
+
+.posters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6vw;
+  align-items: start;
+}
+
+.poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 41vw;
+  padding: 28px 20px 20px;
+  box-shadow: 0 8px 18px #0008;
+  transition: transform 0.15s;
+}
+
+.posterRed {
+  background: var(--red);
+  color: #fff;
+  transform: rotate(-2.4deg);
+}
+
+.posterPaper {
+  margin-top: 5vw;
+  background: #e9e9e5;
+  transform: rotate(1.6deg);
+}
+
+.posterBlue {
+  margin-top: 1.4vw;
+  background: var(--blue);
+  color: #fff;
+  transform: rotate(-1deg);
+}
+
+.poster:hover {
+  z-index: 4;
+  transform: rotate(0) scale(1.02);
+}
+
+.posterLink {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+
+.posterName {
+  font-size: 4.5vw;
+}
+
+.posterNameLong {
+  font-size: 2.9vw;
+}
+
+.posterImage {
+  position: relative;
+  z-index: 2;
+  width: 112%;
+  margin: 1vw -6% 0;
+}
+
+.posterPrice {
+  margin-top: -0.6vw;
+  font-size: 12.5vw;
+  letter-spacing: -0.03em;
+}
+
+.posterMeta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 17px;
+}
+
+.posterButton {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 14px;
+  border: 0;
+  background: var(--black);
+  color: #fff;
+  font: 400 22px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.page .posterButton {
+  color: #fff;
+}
+
+.posterButton:hover:not(:disabled) {
+  background: #fff;
+}
+
+.page .posterButton:hover:not(:disabled) {
+  color: var(--black);
+}
+
+.posterPaper .posterButton:hover:not(:disabled) {
+  background: var(--red);
+  color: #fff;
+}
+
+.posterError {
+  position: relative;
+  z-index: 4;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: #fff;
+  color: var(--red-text);
+  font-weight: 800;
+}
+
+.taken {
+  z-index: 3;
+  top: 47%;
+  left: 50%;
+  font-size: clamp(54px, 6.6vw, 92px);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% -50%;
+  transform: rotate(-14deg);
+}
+
+.rackEmpty {
+  margin-top: 40px;
+  color: var(--light);
+  font-size: 32px;
+}
+
+.allProducts {
+  position: absolute;
+  z-index: 5;
+  top: 16vw;
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 22px;
+  background: var(--black);
+  color: #fff;
+  font: 400 22px/1 var(--block);
+  text-transform: uppercase;
+  transform: rotate(1.5deg);
+}
+
+.page .allProducts {
+  color: #fff;
+}
+
+.allProducts:hover {
+  background: var(--red);
+}
+
+/* ---------- Lookbook ---------- */
+
+.look {
+  position: relative;
+  padding: 70px 4vw 110px;
+}
+
+.look h2 {
+  margin-bottom: 3vw;
+  font-size: clamp(76px, 12.4vw, 190px);
+}
+
+.lookGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  gap: 3vw;
+}
+
+.lookPhoto {
+  position: relative;
+  align-self: start;
+  border: 12px solid var(--light);
+  aspect-ratio: 931 / 819;
+  transform: rotate(-1.3deg);
+}
+
+.lookPhoto > img:first-child,
+.outfitPhoto > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lookCircle {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+
+.lookDot {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 400 34px/1 var(--graffiti);
+}
+
+.page .lookDot {
+  color: #fff;
+}
+
+.lookSide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+}
+
+.outfitPhoto {
+  position: relative;
+  align-self: flex-end;
+  width: min(100%, 24vw);
+  border: 10px solid var(--light);
+  aspect-ratio: 1 / 1;
+  box-shadow: 0 8px 20px #000a;
+  transform: rotate(3deg);
+}
+
+.outfitPhoto > img {
+  object-position: 50% 30%;
+}
+
+.buyCard {
+  position: relative;
+  z-index: 3;
+  margin-left: -7vw;
+  padding: 34px 24px 24px;
+  box-shadow: 0 8px 20px #000a;
+  color: var(--black);
+  transform: rotate(1.4deg);
+}
+
+.buyCard h3 {
+  font-size: 42px;
+}
+
+.buyCard h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+}
+
+.buyCard h3 + p {
+  margin: 8px 0 18px;
+  font-size: 18px;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sizes button {
+  min-height: 52px;
+  border: 3px solid var(--black);
+  background: transparent;
+  font: 400 21px/1 var(--block);
+}
+
+.sizes button[aria-pressed="true"],
+.sizes button:hover:not(:disabled) {
+  background: var(--black);
+  color: #fff;
+}
+
+.sizes button:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.buyCard button.cta {
+  margin-top: 10px;
+}
+
+/* ---------- Posters managed in the admin ---------- */
+
+.posterWall {
+  position: relative;
+  padding: 110px 4vw 120px;
+}
+
+.posterWall h2 {
+  margin-bottom: 3vw;
+  font-size: clamp(76px, 12.4vw, 190px);
+}
+
+.bannerBoard {
+  position: relative;
+  border: 12px solid #fff;
+  box-shadow: 0 8px 20px #0006;
+  transform: rotate(-0.6deg);
+}
+
+.bannerStage,
+.campaignStage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: var(--black);
+  color: #fff;
+}
+
+.bannerStage {
+  aspect-ratio: 16 / 7;
+}
+
+.campaignStage {
+  aspect-ratio: 16 / 9;
+}
+
+.bannerSlide {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+
+.bannerSlide[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.bannerSlide picture img,
+.bannerSlide video,
+.campaignStage picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bannerSlide picture .bannerLogo {
+  inset: 0 0 auto;
+  height: 72%;
+  padding: 3%;
+  object-fit: contain;
+}
+
+.photoText {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  padding: 110px 3vw 3vw;
+  background: linear-gradient(#0000, #000c);
+}
+
+.photoText h3 {
+  font-size: clamp(38px, 5vw, 76px);
+}
+
+.photoText p {
+  max-width: 52ch;
+  margin-top: 8px;
+  font-size: 18px;
+}
+
+.photoText .cta {
+  width: fit-content;
+  min-height: 54px;
+  margin-top: 16px;
+  padding: 0 26px;
+}
+
+.photoLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.bannerControls {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  font: 400 22px/1 var(--block);
+}
+
+.bannerControls button {
+  width: 54px;
+  height: 54px;
+  border: 0;
+  background: var(--black);
+  color: #fff;
+  font: inherit;
+}
+
+.page .bannerControls button {
+  color: #fff;
+}
+
+.bannerControls button:hover {
+  background: var(--red);
+}
+
+.bannerControls span {
+  min-width: 74px;
+  text-align: center;
+}
+
+.arrivals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3vw;
+  align-items: start;
+  margin-top: 70px;
+}
+
+.wallCard {
+  position: relative;
+  display: block;
+  padding: 12px 12px 0;
+  background: #fff;
+  box-shadow: 0 8px 18px #0006;
+  transform: rotate(-1.4deg);
+  transition: transform 0.15s;
+}
+
+.wallCard:nth-child(even) {
+  margin-top: 3vw;
+  transform: rotate(1.6deg);
+}
+
+.wallCard:hover {
+  z-index: 2;
+  transform: rotate(0) scale(1.01);
+}
+
+.wallPhoto {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: #d9d9d4;
+}
+
+.wallPhotoCover {
+  object-fit: cover;
+}
+
+.wallPhotoContain {
+  padding: 8%;
+  object-fit: contain;
+}
+
+.wallCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 78px;
+  padding: 16px 6px;
+  font-size: 17px;
+}
+
+.wallCaption .block {
+  font-size: clamp(28px, 3vw, 44px);
+}
+
+.campaign {
+  position: relative;
+  margin-top: 70px;
+  border: 12px solid #fff;
+  box-shadow: 0 8px 20px #0006;
+  transform: rotate(0.7deg);
+}
+
+/* ---------- Sold out ---------- */
+
+.soldOut {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 3vw;
+  min-height: 58vw;
+  padding: 0 4vw;
+  background: var(--red);
+}
+
+.soldOutTitle {
+  position: absolute;
+  top: 4vw;
+  left: 2vw;
+  font-size: 29vw;
+}
+
+.soldOutModel {
+  position: relative;
+  display: block;
+  align-self: end;
+  width: 100%;
+  height: auto;
+  margin-top: 9vw;
+}
+
+.flyer {
+  position: relative;
+  align-self: center;
+  margin: 60px 0 70px;
+  padding: 26px 22px 0;
+  box-shadow: 0 8px 18px #0007;
+  transform: rotate(2deg);
+}
+
+.flyer h3 {
+  font-size: clamp(40px, 4.4vw, 62px);
+}
+
+.flyer p {
+  margin-top: 12px;
+  font-size: 18px;
+}
+
+.flyerImage {
+  position: relative;
+  display: block;
+  margin: 8px 12% 0;
+}
+
+.flyerImage > img {
+  object-fit: contain;
+}
+
+.flyerImage > .flyerCross {
+  position: absolute;
+  top: 4%;
+  left: 14%;
+  width: 76%;
+  height: auto;
+}
+
+.flyerTabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 18px -22px 0;
+  border-top: 2px dashed var(--black);
+}
+
+.flyerTabs span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 126px;
+  padding: 12px 0;
+  border-right: 2px dashed var(--black);
+  font: 400 17px/1 var(--block);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.flyerTabs span:last-child {
+  border: 0;
+}
+
+.flyerTabs span:nth-child(3) {
+  background: #fff;
+  transform: rotate(7deg) translateY(9px);
+}
+
+.flyer:hover .flyerTabs span {
+  background: var(--black);
+  color: #fff;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  position: relative;
+  padding: 60px 4vw 34px;
+}
+
+.footerLogo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 34px;
+  font-size: 22px;
+}
+
+.footerLinks > * {
+  padding: 11px 0;
+}
+
+.footerLinks a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+}
+
+.footerLinks span {
+  margin-left: auto;
+}
+
+/* ---------- Receipt: cart and menu ---------- */
+
+.overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: #000a;
+}
+
+.receipt {
+  --edge: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+    50% 100% / 22px 100%;
+
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  right: 3vw;
+  width: min(440px, 94vw);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 26px 44px;
+  background: var(--light);
+  color: var(--black);
+  transform: rotate(-0.6deg);
+  -webkit-mask: var(--edge);
+  mask: var(--edge);
+}
+
+.receiptHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.receiptHead h2 {
+  padding: 8px 0;
+  font-size: 62px;
+}
+
+.close {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--black);
+  color: #fff;
+  font: 400 22px/1 var(--block);
+}
+
+.page .close {
+  color: #fff;
+}
+
+.close:hover {
+  background: var(--red);
+}
+
+.receiptNote {
+  margin: 18px 0;
+  font-size: 19px;
+}
+
+.receiptLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page .receiptLink {
+  text-decoration: underline;
+}
+
+.cartList {
+  list-style: none;
+}
+
+.cartLine {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 2px dashed var(--black);
+}
+
+.cartLine > b {
+  padding-top: 3px;
+}
+
+.cartImage {
+  position: relative;
+  grid-row: 1 / 3;
+  align-self: center;
+  height: 76px;
+}
+
+.cartImage img {
+  object-fit: contain;
+}
+
+.cartName {
+  font-size: 23px;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / 4;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--black);
+  background: transparent;
+  font: 400 22px/1 var(--block);
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--black);
+  color: #fff;
+}
+
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.stepper span {
+  min-width: 34px;
+  font: 400 22px/1 var(--block);
+  text-align: center;
+}
+
+.stepper .remove {
+  width: auto;
+  padding: 0 8px;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 22px 0 4px;
+}
+
+.total .block {
+  font-size: 26px;
+}
+
+.total .gothic {
+  font-size: 58px;
+}
+
+.totalNote {
+  margin-bottom: 16px;
+}
+
+.receipt .error {
+  margin-bottom: 10px;
+}
+
+.menuSearch > div {
+  width: 100%;
+  min-width: 0;
+  margin: 14px 0;
+}
+
+.menuSearch input[role="combobox"] {
+  height: 54px;
+  padding: 0 44px 0 14px;
+  border: 3px solid var(--black);
+  border-radius: 0;
+  background: #fff;
+  font-size: 18px;
+}
+
+.menuSearch input[role="combobox"] + button {
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+}
+
+/* The receipt already scrolls, so results push the links down instead of
+   floating over them. */
+.menuSearch div[role="listbox"] {
+  position: static;
+  width: 100%;
+  max-height: none;
+  margin-top: 8px;
+  border: 3px solid var(--black);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.menuLinks {
+  display: grid;
+}
+
+.menuLinks a {
+  padding: 13px 0;
+  border-bottom: 2px dashed var(--black);
+  font: 400 26px/1 var(--block);
+  text-transform: uppercase;
+}
+
+.menuLinks a:hover {
+  background: var(--black);
+  color: #fff;
+}
+
+.menuAccount {
+  margin-top: 20px;
+  list-style: none;
+}
+
+.menuAccount li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menuAccount li > a,
+.menuAccount li > button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 3px solid var(--black);
+  background: transparent;
+  color: var(--black);
+  font: 400 20px/1 var(--block);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.menuAccount li > a:hover,
+.menuAccount li > button:hover {
+  background: var(--black);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 760px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: block;
+  }
+
+  .nav {
+    padding: 10px 4vw;
+    font-size: 17px;
+  }
+
+  .nav > * {
+    gap: clamp(8px, 3.4vw, 16px);
+  }
+
+  .nav a,
+  .cartButton {
+    padding-block: 14px;
+  }
+
+  .menuButton {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+  }
+
+  .menuBars {
+    display: block;
+  }
+
+  .hero {
+    height: 198vw;
+  }
+
+  .hero h1 br {
+    display: none;
+  }
+
+  .graffiti {
+    white-space: nowrap;
+  }
+
+  .heroLogo {
+    top: 19vw;
+    left: -22vw;
+    width: 144vw;
+  }
+
+  .heroSpray {
+    top: 34vw;
+    left: -6vw;
+    width: 112vw;
+  }
+
+  .heroModel {
+    top: 28vw;
+    left: 7vw;
+    width: 104vw;
+  }
+
+  .heroTagLeft {
+    top: 156vw;
+    left: 4vw;
+    font-size: 15.5vw;
+  }
+
+  .heroTagRight {
+    top: 173vw;
+    left: 4vw;
+    font-size: 12.6vw;
+  }
+
+  .sticker {
+    top: 20vw;
+    right: auto;
+    left: 3vw;
+    width: 132px;
+    padding: 10px;
+    transform: rotate(-6deg);
+  }
+
+  .band {
+    font-size: 20px;
+  }
+
+  .rack {
+    padding: 84px 5vw 90px;
+  }
+
+  .rack h2 {
+    margin-bottom: 4vw;
+    font-size: 37vw;
+  }
+
+  .posters {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .poster {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .poster:nth-child(odd) {
+    margin-right: 5vw;
+  }
+
+  .poster:nth-child(even) {
+    margin-left: 5vw;
+  }
+
+  .posterName {
+    font-size: 15vw;
+  }
+
+  .posterNameLong {
+    font-size: 9.6vw;
+  }
+
+  .posterPrice {
+    margin-top: -3vw;
+    font-size: 39vw;
+  }
+
+  .taken {
+    font-size: 21vw;
+  }
+
+  .allProducts {
+    position: relative;
+    top: auto;
+    right: auto;
+    justify-content: center;
+    margin-top: 44px;
+  }
+
+  .lookGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .lookPhoto {
+    border-width: 8px;
+  }
+
+  .lookSide {
+    gap: 0;
+  }
+
+  .outfitPhoto {
+    z-index: 2;
+    width: 58vw;
+    margin: -9vw 0 -7vw;
+    border-width: 8px;
+  }
+
+  .buyCard {
+    margin: 0 0 0 5vw;
+  }
+
+  .posterWall {
+    padding: 90px 5vw;
+  }
+
+  .bannerBoard,
+  .campaign {
+    border-width: 8px;
+  }
+
+  .bannerStage {
+    aspect-ratio: 2 / 3;
+  }
+
+  .campaignStage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .photoText {
+    padding: 90px 5vw 5vw;
+  }
+
+  .bannerBoard:has(.bannerControls) .photoText {
+    padding-bottom: 72px;
+  }
+
+  .arrivals {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    margin-top: 54px;
+  }
+
+  .wallCard:nth-child(odd) {
+    margin-right: 5vw;
+  }
+
+  .wallCard:nth-child(even) {
+    margin-top: 0;
+    margin-left: 5vw;
+  }
+
+  .campaign {
+    margin-top: 54px;
+  }
+
+  .soldOut {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .soldOutTitle {
+    top: 6vw;
+    font-size: 52vw;
+  }
+
+  .soldOutModel {
+    margin-top: 27vw;
+  }
+
+  .flyer {
+    margin: -20px 2vw 60px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav {
+    font-size: 15px;
+  }
+
+  .cartButton {
+    padding-inline: 10px;
+  }
+
+  .receipt {
+    padding-inline: 18px;
+  }
+
+  .receiptHead h2 {
+    font-size: 52px;
+  }
+
+  .cartLine {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+
+  .total .gothic {
+    font-size: 46px;
+  }
+}
+
+@media (min-width: 761px) {
+  .receiptLeft {
+    right: auto;
+    left: 3vw;
+    transform: rotate(0.6deg);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.page) {
+    scroll-behavior: auto;
+  }
+
+  .poster,
+  .wallCard,
+  .bannerSlide {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bandRun {
+    animation: run 26s linear infinite;
+  }
+
+  .receipt {
+    animation: drop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .taken {
+    animation: slap 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .heroLogo {
+    animation: slap 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  .heroSpray {
+    animation: fade 0.35s 0.28s backwards;
+  }
+
+  .heroModel {
+    animation: rise 0.5s 0.42s cubic-bezier(0.16, 0.9, 0.3, 1) backwards;
+  }
+
+  .heroTagLeft {
+    animation: slap 0.2s 0.85s backwards;
+  }
+
+  .heroTagRight {
+    animation: slap 0.2s 1.02s backwards;
+  }
+
+  .sticker {
+    animation: slap 0.24s 1.25s backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .poster,
+    .lookPhoto,
+    .outfitPhoto,
+    .bannerBoard,
+    .wallCard,
+    .campaign,
+    .flyer {
+      animation: pin linear backwards;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+  }
+}
+
+@keyframes run {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes drop {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@keyframes slap {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+@keyframes pin {
+  from {
+    opacity: 0;
+    scale: 1.14;
+    translate: 0 60px;
+  }
+}

@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import BestSeller from "@/components/BestSeller";
-import CampaignSection from "@/components/CampaignSection";
-import Footer from "@/components/Footer";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
 import JsonLd from "@/components/JsonLd";
+import CartDrawerProvider from "@/components/jalanan/CartDrawerProvider";
+import HeroPoster from "@/components/jalanan/HeroPoster";
+import Lookbook from "@/components/jalanan/Lookbook";
+import PosterWall from "@/components/jalanan/PosterWall";
+import Rack from "@/components/jalanan/Rack";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import SoldOut from "@/components/jalanan/SoldOut";
+import styles from "@/components/jalanan/Jalanan.module.css";
+import { buildHomeShowcase } from "@/lib/home-showcase";
 import {
   getActiveBanners,
   getActiveCampaigns,
   getBestSellerProducts,
   getCategories,
+  getProducts,
   getWebsiteSettings,
 } from "@/lib/queries";
 import { buildOrganizationJsonLd, buildPublicMetadata } from "@/lib/seo";
@@ -41,28 +47,44 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [settingsResult, bannersResult, bestSellersResult, campaignsResult] = await Promise.all([
+  const [
+    settingsResult,
+    productsResult,
+    bannersResult,
+    newArrivalsResult,
+    campaignsResult,
+  ] = await Promise.all([
     getWebsiteSettings(),
+    getProducts(),
     getActiveBanners(),
     getBestSellerProducts(),
     getActiveCampaigns(),
   ]);
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
+  const showcase = buildHomeShowcase(productsResult.data ?? [], settings.whatsapp);
 
   return (
-    <>
+    <div className={`${styles.page} ${jalananFontVariables}`}>
       <JsonLd data={buildOrganizationJsonLd(settings)} />
-      <Navbar brandName={settings.brand_name} logoUrl={settings.logo_url} />
-      <Hero
-        banners={bannersResult.data ?? []}
-        title={settings.hero_title}
-        subtitle={settings.hero_subtitle}
-        buttonText={settings.hero_button_text}
-        buttonUrl={settings.hero_button_url}
-      />
-      <BestSeller products={bestSellersResult.data ?? []} />
-      <CampaignSection campaigns={campaignsResult.data ?? []} />
-      <Footer settings={settings} />
-    </>
+      <CartDrawerProvider>
+        <main>
+          <HeroPoster
+            brandName={settings.brand_name}
+            logoUrl={settings.logo_url}
+            product={showcase.hero}
+          />
+          <Rack products={showcase.rack} productCount={showcase.productCount} />
+          <Lookbook spots={showcase.lookbook} />
+          <PosterWall
+            banners={bannersResult.data ?? []}
+            settings={settings}
+            newArrivals={newArrivalsResult.data ?? []}
+            campaigns={campaignsResult.data ?? []}
+          />
+          <SoldOut soldOut={showcase.soldOut} />
+        </main>
+        <SiteFooter settings={settings} />
+      </CartDrawerProvider>
+    </div>
   );
 }
