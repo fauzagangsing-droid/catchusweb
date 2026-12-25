@@ -44,6 +44,8 @@ const HOODIE = "hoodie-catchus";
 const BEANIE = "beanie-hat-catchus-inverted-cross-knit-cotton-rajut";
 const CUC_CHROME = "catchus-cuc-chrome";
 const GREAT_PROGRESS = "Catchus-club-the-great-progress-tshirt";
+const ARCTIC_BUBBLE = "catchus-club-arctic-bubble-tshirt-boxy";
+const SEEN_BY_THE_WORLD = "catchus-club-seen-by-the-world-tshiry-boxy";
 
 const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
   [RULER]: {
@@ -78,6 +80,11 @@ const PRODUCT_DISPLAY: Record<string, ProductDisplay> = {
     tag: "boxy fit",
   },
   [GREAT_PROGRESS]: { label: "The Great Progress" },
+  [ARCTIC_BUBBLE]: { label: "Arctic Bubble", tag: "boxy fit" },
+  [SEEN_BY_THE_WORLD]: {
+    label: "Seen By The World",
+    headline: ["Seen by", "the world"],
+  },
 };
 
 interface PhotoFraming {
@@ -98,6 +105,15 @@ const PHOTO_FRAMING: Record<string, PhotoFraming> = {
   "d1fbe2de-a251-4ae3-be27-8849fe4e4de7.webp": {
     cutout: "/jalanan/produk-ruler.webp",
     ratio: 804 / 628,
+  },
+  // Arctic Bubble and Seen By The World, uploaded on a white background.
+  "03bb80ae-c0be-4895-8717-70a16af974cf.webp": {
+    cutout: "/jalanan/produk-arctic-bubble.webp",
+    ratio: 880 / 748,
+  },
+  "0cba411a-0d9b-40cd-8299-8b7d298fd45f.webp": {
+    cutout: "/jalanan/produk-seen-by-the-world.webp",
+    ratio: 631 / 491,
   },
   // Hoodie, already transparent.
   "4d88defa-5a7f-4cd1-b483-606535093030.png": { ratio: 763 / 774, zoom: 1.45 },
@@ -217,7 +233,7 @@ function formatPriceTag(amount: number): string {
 export function shortProductName(name: string): string {
   const cleaned = name
     .replace(/catchus(\s+club)?/gi, " ")
-    .replace(/\b(boxy\s+)?t-?shirt\b/gi, " ")
+    .replace(/\b(boxy\s+)?t-?shirt(\s+boxy)?\b/gi, " ")
     .replace(/~/g, " ")
     .replace(/\s+/g, " ")
     .replace(/^[\s-]+|[\s-]+$/g, "");
