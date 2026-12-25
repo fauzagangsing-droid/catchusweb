@@ -256,7 +256,8 @@ export function whatsappHref(
   return `https://wa.me/${phone}${query}`;
 }
 
-function framePhoto(url: string) {
+/** The photo to show for an image from the product data, with its framing. */
+export function framePhoto(url: string) {
   const framing = PHOTO_FRAMING[url.slice(url.lastIndexOf("/") + 1)];
   return {
     image: framing?.cutout ?? url,

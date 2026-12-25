@@ -3,7 +3,7 @@ import type { ShowcaseProduct } from "@/lib/showcase";
 import styles from "./Jalanan.module.css";
 
 interface ProductPhotoProps {
-  product: ShowcaseProduct;
+  product: Pick<ShowcaseProduct, "name" | "image" | "imageRatio" | "imageZoom" | "isCutout">;
   sizes: string;
   className?: string;
   priority?: boolean;

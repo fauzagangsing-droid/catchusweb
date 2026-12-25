@@ -1,12 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import type { CatalogShowcase, PosterColor, ShowcaseProduct } from "@/lib/showcase";
-import spray from "@/public/jalanan/semprotan-merah.webp";
 import type { Category } from "@/types/database";
+import PageHeader from "./PageHeader";
 import ProductPhoto from "./ProductPhoto";
 import { TakenMark } from "./RackAction";
-import SiteNav from "./SiteNav";
 import SloganBand from "./SloganBand";
 import Tape from "./Tape";
 import shared from "./Jalanan.module.css";
@@ -65,10 +62,7 @@ export default function Catalog({
   hasError,
 }: CatalogProps) {
   const { titleLines, titleSize, ready, soldOut } = showcase;
-  const titleStyle = {
-    "--size": `${titleSize[0]}vw`,
-    "--size-narrow": `${titleSize[1]}vw`,
-  } as CSSProperties;
+  const readyTag = ready.length > 0 ? `${ready.length} ready` : "habis";
   const tabs = [
     { label: "Semua", href: "/shop", isActive: !activeCategory },
     ...categories.map((category) => ({
@@ -84,20 +78,14 @@ export default function Catalog({
 
   return (
     <main>
-      <section className={`${styles.header} ${shared.paper}`}>
-        <SiteNav brandName={brandName} logoUrl={logoUrl} />
-        <Image src={spray} alt="" className={styles.spray} sizes="(max-width: 760px) 116vw, 50vw" priority />
-        <h1 className={shared.block} style={titleStyle} aria-label={title}>
-          {titleLines.map((line) => (
-            <span key={line}>{line} </span>
-          ))}
-        </h1>
-        {!hasError && (
-          <p className={`${shared.graffiti} ${styles.count}`}>
-            {ready.length > 0 ? `${ready.length} ready` : "habis"}
-          </p>
-        )}
-      </section>
+      <PageHeader
+        brandName={brandName}
+        logoUrl={logoUrl}
+        title={title}
+        titleLines={titleLines}
+        titleSize={titleSize}
+        tag={hasError ? null : readyTag}
+      />
       <SloganBand />
       <section className={`${styles.rack} ${shared.wall}`}>
         <div className={styles.rackHead}>

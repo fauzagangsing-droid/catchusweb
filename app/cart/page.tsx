@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
-import CartPageClient from "@/components/cart/CartPageClient";
+import { jalananFontVariables } from "@/app/fonts/jalanan";
+import CartDrawerProvider from "@/components/jalanan/CartDrawerProvider";
+import CartPageContent from "@/components/jalanan/CartPage";
+import SiteFooter from "@/components/jalanan/SiteFooter";
+import styles from "@/components/jalanan/Jalanan.module.css";
 import { getWebsiteSettings } from "@/lib/queries";
 import { createCustomerServerClient } from "@/lib/supabase/customer-server";
 import { DEFAULT_WEBSITE_SETTINGS } from "@/lib/website-settings";
@@ -19,5 +23,12 @@ export default async function CartPage() {
 
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
 
-  return <CartPageClient brandName={settings.brand_name} />;
+  return (
+    <div className={`${styles.page} ${jalananFontVariables}`}>
+      <CartDrawerProvider>
+        <CartPageContent brandName={settings.brand_name} logoUrl={settings.logo_url} />
+        <SiteFooter settings={settings} />
+      </CartDrawerProvider>
+    </div>
+  );
 }

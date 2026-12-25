@@ -9,7 +9,7 @@ import {
   getCartItemAvailableStock,
   isCartItemAvailable,
 } from "@/lib/cart";
-import { formatPosterPrice, productLabel } from "@/lib/showcase";
+import { formatPosterPrice, framePhoto, productLabel } from "@/lib/showcase";
 import type { CartItemWithProduct } from "@/types/database";
 import { useCartDrawer } from "./CartDrawerProvider";
 import PaperDialog from "./PaperDialog";
@@ -25,7 +25,7 @@ function CartLine({ item }: { item: CartItemWithProduct }) {
   return (
     <li className={styles.cartLine}>
       <div className={styles.cartImage}>
-        <Image src={resolveProductImage(product)} alt="" fill sizes="76px" />
+        <Image src={framePhoto(resolveProductImage(product)).image} alt="" fill sizes="76px" />
       </div>
       <div>
         {product ? (
@@ -144,7 +144,9 @@ function CartContents() {
           <button type="button" className={styles.cta} disabled>Checkout</button>
         </>
       )}
-      <Link href="/cart" className={styles.receiptLink}>Lihat keranjang lengkap</Link>
+      <Link href="/cart" className={styles.receiptLink} onClick={closeCart}>
+        Lihat keranjang lengkap
+      </Link>
     </>
   );
 }

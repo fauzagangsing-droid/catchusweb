@@ -174,9 +174,13 @@ export default function CartDrawerProvider({ children }: { children: ReactNode }
         await removeItem(item);
         return;
       }
+      const stock = getCartItemAvailableStock(item);
       const isIncrease = quantity > item.quantity;
-      if (isIncrease && quantity > getCartItemAvailableStock(item)) return;
-      await editItem(item, () => updateCartItemQuantity(item.id, quantity));
+      if (isIncrease && quantity > stock) return;
+      // The database rejects every amount above the stock, also when it is
+      // lower than before. Go straight down to what is left.
+      const allowed = stock > 0 ? Math.min(quantity, stock) : quantity;
+      await editItem(item, () => updateCartItemQuantity(item.id, allowed));
     },
     [editItem, removeItem]
   );

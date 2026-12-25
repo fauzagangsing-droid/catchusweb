@@ -1,0 +1,59 @@
+/* Paper strip with a big title at the top of a page. Used inside .page from
+   Jalanan.module.css. */
+
+.header {
+  position: relative;
+  padding: 84px 3vw 128px;
+  overflow: hidden;
+}
+
+.header h1 {
+  position: relative;
+  font-size: var(--size);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.spray {
+  position: absolute;
+  top: 1vw;
+  right: -2vw;
+  width: 44vw;
+  height: auto;
+}
+
+.count {
+  right: 4vw;
+  bottom: 46px;
+  font-size: 7.4vw;
+  transform: rotate(-7deg);
+  /* Long texts rise to the right instead of sinking under the band. */
+  transform-origin: 0 100%;
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding: 76px 4vw 112px;
+  }
+
+  .header h1 {
+    font-size: var(--size-narrow);
+  }
+
+  .header h1 span {
+    display: block;
+  }
+
+  .spray {
+    top: 14vw;
+    right: -30vw;
+    width: 116vw;
+  }
+
+  .count {
+    right: 6vw;
+    bottom: 46px;
+    font-size: 15vw;
+  }
+}
