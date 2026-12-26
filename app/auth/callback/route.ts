@@ -26,8 +26,6 @@ export async function GET(request: NextRequest) {
 
   const errorPath = next.startsWith("/reset-password")
     ? "/reset-password?error=invalid_token"
-    : requestUrl.searchParams.get("via") === "google"
-      ? "/login?error=google"
-      : "/login?error=invalid_verification";
+    : "/login?error=invalid_verification";
   return NextResponse.redirect(new URL(errorPath, requestUrl.origin));
 }

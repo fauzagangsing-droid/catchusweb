@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { friendlyAuthError, safeNextPath } from "@/lib/customer-auth";
-import {
-  createCustomerBrowserClient,
-  setRememberMe,
-} from "@/lib/supabase/customer-browser";
+import { startGoogleSignIn } from "@/lib/google-auth";
+import { setRememberMe } from "@/lib/supabase/customer-browser";
 import styles from "./Auth.module.css";
 
 interface GoogleButtonProps {
@@ -37,21 +34,12 @@ export default function GoogleButton({
     onError(null);
     setRememberMe(remember);
 
-    const callback = new URL("/auth/callback", window.location.origin);
-    callback.searchParams.set("next", safeNextPath(nextPath ?? null));
-    callback.searchParams.set("via", "google");
-
     try {
-      const { error } = await createCustomerBrowserClient().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: callback.href },
-      });
-      if (!error) return;
-      onError(friendlyAuthError(error.message));
+      window.location.assign(await startGoogleSignIn(nextPath ?? null));
     } catch {
-      onError("Nggak bisa nyambung. Cek koneksi, lalu coba lagi.");
+      onError("Google nggak bisa dibuka di browser ini. Pakai email dan sandi aja.");
+      setOpening(false);
     }
-    setOpening(false);
   }
 
   return (
