@@ -105,6 +105,45 @@
   text-underline-offset: 3px;
 }
 
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: 18px;
+  font-weight: 700;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-top: 2px solid var(--black);
+}
+
+.main .google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  border: 3px solid var(--black);
+  background: #fff;
+  color: var(--black);
+  font: 400 21px/1 var(--block);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.main .google:hover:not(:disabled) {
+  background: #ececec;
+}
+
+.main .google:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .status {
   padding: 14px 16px;
   font-weight: 700;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
+import GoogleButton from "@/components/auth/GoogleButton";
 import PasswordInput from "@/components/auth/PasswordInput";
 import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
@@ -223,6 +224,7 @@ export default function RegisterForm() {
         {error && <AuthStatus message={error} type="error" />}
         <AuthButton loading={loading} idleText="Daftar" loadingText="Bikin akun..." />
       </form>
+      <GoogleButton label="Daftar pakai Google" disabled={loading} onError={setError} />
       <p className={styles.switch}>
         Sudah punya akun? <Link href="/login" className={styles.link}>Masuk</Link>
       </p>

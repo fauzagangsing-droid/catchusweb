@@ -144,7 +144,15 @@ export function friendlyAuthError(message: string): string {
   return "Something went wrong. Please try again.";
 }
 
+/** A path of this site, or the fallback. Browsers read a backslash as "/" and skip tabs. */
 export function safeNextPath(value: string | null, fallback = "/"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return fallback;
-  return value;
+  if (!value?.startsWith("/")) return fallback;
+  const base = "http://localhost";
+  try {
+    const url = new URL(value, base);
+    const path = url.pathname + url.search + url.hash;
+    return url.origin === base && !path.startsWith("//") ? path : fallback;
+  } catch {
+    return fallback;
+  }
 }

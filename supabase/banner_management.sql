@@ -46,6 +46,12 @@ create trigger trg_banners_set_updated_at
 
 alter table public.banners enable row level security;
 
+-- Older policies that let every signed-in customer read, change and delete banners.
+drop policy if exists "Authenticated read all banners" on public.banners;
+drop policy if exists "Authenticated insert banners" on public.banners;
+drop policy if exists "Authenticated update banners" on public.banners;
+drop policy if exists "Authenticated delete banners" on public.banners;
+
 drop policy if exists "Public read active banners" on public.banners;
 create policy "Public read active banners" on public.banners
   for select to anon, authenticated

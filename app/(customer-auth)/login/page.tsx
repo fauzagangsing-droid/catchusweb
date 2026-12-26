@@ -10,8 +10,11 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const resolvedSearchParams = await searchParams;
-  const initialError = resolvedSearchParams.error
-    ? "Link ini sudah nggak berlaku. Coba lagi."
-    : null;
+  const { error } = resolvedSearchParams;
+  const initialError = !error
+    ? null
+    : error === "google"
+      ? "Belum berhasil masuk pakai Google. Coba lagi."
+      : "Link ini sudah nggak berlaku. Coba lagi.";
   return <LoginForm nextPath={safeNextPath(resolvedSearchParams.next ?? null)} initialError={initialError} />;
 }

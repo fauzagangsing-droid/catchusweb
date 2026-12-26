@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
+import GoogleButton from "@/components/auth/GoogleButton";
 import PasswordInput from "@/components/auth/PasswordInput";
 import { translateAuthMessage } from "@/components/auth/messages";
 import fields from "@/components/jalanan/Form.module.css";
@@ -142,6 +143,13 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
         {error && <AuthStatus message={error} type="error" />}
         <AuthButton loading={loading} idleText="Masuk" loadingText="Lagi masuk..." />
       </form>
+      <GoogleButton
+        label="Masuk pakai Google"
+        nextPath={nextPath}
+        remember={remember}
+        disabled={loading}
+        onError={setError}
+      />
       <p className={styles.switch}>
         Belum punya akun? <Link href="/register" className={styles.link}>Daftar</Link>
       </p>
