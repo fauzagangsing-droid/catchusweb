@@ -12,6 +12,7 @@ import { translateAuthMessage } from "@/components/auth/messages";
 import fields from "@/components/jalanan/Form.module.css";
 import PaperCard from "@/components/jalanan/PaperCard";
 import {
+  authPageHref,
   emailPattern,
   friendlyAuthError,
   getVerificationResendRemainingSeconds,
@@ -19,6 +20,7 @@ import {
   recordVerificationEmailSent,
   safeNextPath,
   UNVERIFIED_EMAIL_MESSAGE,
+  verificationRedirectUrl,
 } from "@/lib/customer-auth";
 import {
   createCustomerBrowserClient,
@@ -71,7 +73,7 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
               type: "signup",
               email: normalizedEmail,
               options: {
-                emailRedirectTo: `${window.location.origin}/auth/callback?next=/account?verified=1`,
+                emailRedirectTo: verificationRedirectUrl(nextPath),
               },
             });
 
@@ -152,7 +154,7 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
         onError={setError}
       />
       <p className={styles.switch}>
-        Belum punya akun? <Link href="/register" className={styles.link}>Daftar</Link>
+        Belum punya akun? <Link href={authPageHref("/register", nextPath)} className={styles.link}>Daftar</Link>
       </p>
       <LegalNote action="masuk" />
     </PaperCard>

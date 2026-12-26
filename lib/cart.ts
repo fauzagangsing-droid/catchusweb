@@ -128,7 +128,7 @@ export async function addProductToCart(
 }
 
 export function getCartItemAvailableStock(item: CartItemWithProduct): number {
-  if (!item.product) return 0;
+  if (item.product?.status !== "active") return 0;
   const enabledSizes = item.product.product_size_inventory.filter(
     (size) => size.is_enabled
   );

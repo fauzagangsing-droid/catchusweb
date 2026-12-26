@@ -10,6 +10,7 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   SHIPPING_STATUS_LABELS,
+  formatPaymentDeadline,
   getCourierName,
 } from "@/types/order";
 import styles from "./CustomerOrders.module.css";
@@ -31,6 +32,7 @@ function OrderCard({ order }: { order: OrderWithItems }) {
   const paymentStatus = PAYMENT_STATUS_LABELS[order.payment_status];
 
   const rows = [
+    ...(needsPayment ? [{ label: "Bayar sebelum", value: formatPaymentDeadline(order) }] : []),
     { label: "Bayar pakai", value: PAYMENT_METHOD_LABELS[order.payment_method] },
     ...(order.voucher_code
       ? [{ label: `Diskon (${order.voucher_code})`, value: `-${formatPosterPrice(order.discount_amount)}` }]

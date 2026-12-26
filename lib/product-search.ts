@@ -1,5 +1,6 @@
 "use client";
 
+import { PUBLIC_PRODUCT_STATUSES } from "@/lib/product-status";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
 export interface ProductSearchResult {
@@ -44,7 +45,7 @@ export async function searchProducts(
   let productQuery = supabaseBrowser
     .from("products")
     .select("id, slug, name, brand, price, category:categories(name)")
-    .eq("status", "active")
+    .in("status", PUBLIC_PRODUCT_STATUSES)
     .or(filters.join(","))
     .order("featured", { ascending: false })
     .order("name", { ascending: true })

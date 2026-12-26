@@ -60,15 +60,11 @@ export default function ProductSearch() {
           setResults(nextResults);
           setLoading(false);
         })
-        .catch((searchError: unknown) => {
+        .catch(() => {
           if (controller.signal.aborted) return;
           setResults([]);
           setLoading(false);
-          setError(
-            searchError instanceof Error
-              ? "Search is temporarily unavailable."
-              : "Unable to search products."
-          );
+          setError("Pencarian lagi bermasalah. Coba lagi sebentar.");
         });
     }, SEARCH_DEBOUNCE_MS);
 
@@ -128,8 +124,8 @@ export default function ProductSearch() {
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => hasQuery && setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search products..."
-          aria-label="Search products by name, brand, or category"
+          placeholder="Cari barang..."
+          aria-label="Cari barang dari nama, merek, atau kategori"
           aria-expanded={open}
           aria-controls="product-search-results"
           aria-autocomplete="list"
@@ -144,7 +140,7 @@ export default function ProductSearch() {
               setQuery("");
               inputRef.current?.focus();
             }}
-            aria-label="Clear product search"
+            aria-label="Hapus pencarian"
           >
             <i className="ri-close-line" />
           </button>
@@ -156,12 +152,12 @@ export default function ProductSearch() {
           {loading ? (
             <div className={styles.state} role="status">
               <span className={styles.spinner} aria-hidden="true" />
-              Searching products...
+              Lagi nyari...
             </div>
           ) : error ? (
             <div className={styles.state} role="alert">{error}</div>
           ) : showEmpty ? (
-            <div className={styles.state}>No products found</div>
+            <div className={styles.state}>Nggak ketemu. Coba kata lain.</div>
           ) : (
             results.map((product, index) => (
               <Link
@@ -181,7 +177,7 @@ export default function ProductSearch() {
                     {product.brand && <>{highlightText(product.brand, query)} · </>}
                     {product.categoryName
                       ? highlightText(product.categoryName, query)
-                      : "Uncategorized"}
+                      : "Tanpa kategori"}
                   </span>
                 </span>
                 <span className={styles.resultPrice}>{formatRupiah(product.price)}</span>

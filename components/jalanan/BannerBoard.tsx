@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { responsivePhoto } from "@/lib/responsive-photo";
 import { safeNavigationHref } from "@/lib/safe-url";
 import type { Banner } from "@/types/database";
 import styles from "./Jalanan.module.css";
@@ -24,12 +25,13 @@ function BannerSlide({ banner, isActive, isFirst }: { banner: Banner; isActive: 
     <article className={styles.bannerSlide} data-active={isActive} aria-hidden={!isActive}>
       <picture>
         {banner.mobile_image_url && (
-          <source media="(max-width: 760px)" srcSet={banner.mobile_image_url} />
+          <source media="(max-width: 760px)" {...responsivePhoto(banner.mobile_image_url, "92vw")} />
         )}
         {/* Banner URLs are managed by the existing admin CRUD. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}
+          {...responsivePhoto(image, "94vw")}
           alt=""
           className={photo ? undefined : styles.bannerLogo}
           loading={isFirst ? undefined : "lazy"}

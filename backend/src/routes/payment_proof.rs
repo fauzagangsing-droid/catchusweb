@@ -178,6 +178,8 @@ pub async fn upload(
         )
         .eq("id", order_id)
         .eq("user_id", &user.id)
+        // The order may have expired while the picture was uploading.
+        .eq("order_status", "pending_payment")
         .select("*")
         .one()
         .await;

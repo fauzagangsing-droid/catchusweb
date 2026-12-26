@@ -6,6 +6,7 @@ import {
   getWebsiteSettings as queryWebsiteSettings,
   type WebsiteSettingsResult,
 } from "@/lib/website-settings";
+import { PUBLIC_PRODUCT_STATUSES } from "@/lib/product-status";
 
 export interface QueryResult<T> {
   data: T | null;
@@ -37,7 +38,7 @@ export const getCategoryBySlug = cache(
   }
 );
 
-/** All active products with category and image relations, newest first. */
+/** All public products, sold-out ones included, with category and image relations, newest first. */
 export const getProducts = cache(
   async (): Promise<QueryResult<ProductWithRelations[]>> => {
     const { data, error } = await supabase
@@ -50,7 +51,7 @@ export const getProducts = cache(
           product_size_inventory ( * )
         `
       )
-      .eq("status", "active")
+      .in("status", PUBLIC_PRODUCT_STATUSES)
       .order("created_at", { ascending: false });
 
     if (error) return { data: null, error: error.message };
@@ -58,7 +59,7 @@ export const getProducts = cache(
   }
 );
 
-/** Two active products selected by an admin for homepage New Arrivals. */
+/** Two public products selected by an admin for homepage New Arrivals. */
 export const getBestSellerProducts = cache(
   async (): Promise<QueryResult<ProductWithRelations[]>> => {
     const { data, error } = await supabase
@@ -71,7 +72,7 @@ export const getBestSellerProducts = cache(
           product_size_inventory ( * )
         `
       )
-      .eq("status", "active")
+      .in("status", PUBLIC_PRODUCT_STATUSES)
       .eq("featured", true)
       .order("updated_at", { ascending: false })
       .limit(2);
@@ -81,7 +82,7 @@ export const getBestSellerProducts = cache(
   }
 );
 
-/** Active products belonging to one category. */
+/** Public products belonging to one category. */
 export const getProductsByCategory = cache(
   async (categoryId: string): Promise<QueryResult<ProductWithRelations[]>> => {
     const { data, error } = await supabase
@@ -94,7 +95,7 @@ export const getProductsByCategory = cache(
           product_size_inventory ( * )
         `
       )
-      .eq("status", "active")
+      .in("status", PUBLIC_PRODUCT_STATUSES)
       .eq("category_id", categoryId)
       .order("featured", { ascending: false })
       .order("created_at", { ascending: false });
@@ -134,7 +135,7 @@ export const getActiveCampaigns = cache(async (): Promise<QueryResult<Campaign[]
   return { data: data ?? [], error: null };
 });
 
-/** One public, active product for the storefront detail route. */
+/** One public product, sold out or not, for the storefront detail route. */
 export const getProductBySlug = cache(
   async (slug: string): Promise<QueryResult<ProductWithRelations>> => {
     const { data, error } = await supabase
@@ -148,7 +149,7 @@ export const getProductBySlug = cache(
         `
       )
       .eq("slug", slug)
-      .eq("status", "active")
+      .in("status", PUBLIC_PRODUCT_STATUSES)
       .maybeSingle();
 
     if (error) return { data: null, error: error.message };
@@ -156,7 +157,7 @@ export const getProductBySlug = cache(
   }
 );
 
-/** Active products from the same category for the related-products section. */
+/** Public products from the same category for the related-products section. */
 export async function getRelatedProducts(
   categoryId: string | null,
   excludeProductId: string,
@@ -172,7 +173,7 @@ export async function getRelatedProducts(
         product_size_inventory ( * )
       `
     )
-    .eq("status", "active")
+    .in("status", PUBLIC_PRODUCT_STATUSES)
     .neq("id", excludeProductId)
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })

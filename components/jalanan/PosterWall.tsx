@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { resolveProductImage } from "@/lib/adapters";
 import { productLabel } from "@/lib/showcase";
+import { responsivePhoto } from "@/lib/responsive-photo";
 import { isExternalNavigationHref, safeNavigationHref } from "@/lib/safe-url";
 import type {
   Banner,
@@ -27,7 +28,6 @@ function NewArrival({ product }: { product: ProductWithRelations }) {
           fill
           sizes="(max-width: 760px) 90vw, 44vw"
           className={photo ? styles.wallPhotoCover : styles.wallPhotoContain}
-          unoptimized={Boolean(photo)}
         />
       </span>
       <span className={styles.wallCaption}>
@@ -50,11 +50,11 @@ function CampaignPoster({ campaign }: { campaign: Campaign }) {
         {image && (
           <picture>
             {campaign.mobile_image_url && (
-              <source media="(max-width: 760px)" srcSet={campaign.mobile_image_url} />
+              <source media="(max-width: 760px)" {...responsivePhoto(campaign.mobile_image_url, "92vw")} />
             )}
             {/* Campaign URLs are managed by the authenticated admin CRUD. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt="" loading="lazy" />
+            <img src={image} {...responsivePhoto(image, "94vw")} alt="" loading="lazy" />
           </picture>
         )}
         <div className={styles.photoText}>

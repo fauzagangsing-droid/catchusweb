@@ -9,6 +9,7 @@ import {
   getCartItemAvailableStock,
   isCartItemAvailable,
 } from "@/lib/cart";
+import { authPageHref } from "@/lib/customer-auth";
 import { formatPosterPrice, framePhoto, productLabel } from "@/lib/showcase";
 import type { CartItemWithProduct } from "@/types/database";
 import { useCartDrawer } from "./CartDrawerProvider";
@@ -95,12 +96,12 @@ function CartContents() {
       <>
         <p className={styles.receiptNote}>Masuk dulu, baru keranjang bisa diisi.</p>
         <Link
-          href={`/login?next=${encodeURIComponent(pathname)}`}
+          href={authPageHref("/login", pathname)}
           className={styles.cta}
         >
           Masuk
         </Link>
-        <Link href="/register" className={styles.receiptLink}>
+        <Link href={authPageHref("/register", pathname)} className={styles.receiptLink}>
           Belum punya akun? Daftar
         </Link>
       </>

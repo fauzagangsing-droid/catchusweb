@@ -136,7 +136,7 @@ export function buildProductJsonLd(
       priceCurrency: "IDR",
       price: product.price,
       availability:
-        product.stock > 0
+        product.status === "active" && product.stock > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",

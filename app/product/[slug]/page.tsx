@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
   if (!product) {
     return {
-      title: `Product Not Found | ${settings.brand_name}`,
+      title: `Barang nggak ketemu | ${settings.brand_name}`,
       robots: { index: false, follow: false },
     };
   }

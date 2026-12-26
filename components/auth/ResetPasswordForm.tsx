@@ -57,7 +57,7 @@ export default function ResetPasswordForm({ callbackError }: ResetPasswordFormPr
     });
     if (!response.ok) {
       const result: { error?: string } = await response.json().catch(() => ({}));
-      setError(result.error ?? "Unable to update your password.");
+      setError(result.error ?? "Something went wrong. Please try again.");
       setLoading(false);
       return;
     }

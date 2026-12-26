@@ -23,6 +23,7 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   SHIPPING_STATUS_LABELS,
+  formatPaymentDeadline,
   getCourierName,
 } from "@/types/order";
 import type { Order } from "@/types/database";
@@ -53,7 +54,7 @@ const FINAL_TAGS: Record<Order["order_status"], string> = {
 
 /** Shown in place of the upload form. */
 function closedMessage(order: Order): string {
-  if (order.order_status === "cancelled") return "Pesanan ini sudah dibatalkan.";
+  if (order.order_status === "cancelled") return "Pesanan ini sudah dibatalkan. Telanjur bayar? Chat WhatsApp kami.";
   if (order.payment_status === "paid") return "Pembayaran sudah diterima.";
   return "Bukti sudah dikirim. Tinggal nunggu dicek admin.";
 }
@@ -173,6 +174,10 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
                   <>
                     <p>Bayar tepat segini:</p>
                     <p className={`${shared.block} ${styles.amount}`}>{formatPosterPrice(order.total)}</p>
+                    <p>
+                      Paling lambat <b>{formatPaymentDeadline(order)}</b>. Lewat dari itu pesanan batal
+                      otomatis.
+                    </p>
                     {method}
                     <ol className={styles.steps}>
                       <li>Bayar tepat {formatPosterPrice(order.total)} lewat cara di atas.</li>

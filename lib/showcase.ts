@@ -276,12 +276,14 @@ export function framePhoto(url: string) {
 function toShowcaseProduct(product: ProductWithRelations): ShowcaseProduct {
   const display = PRODUCT_DISPLAY[product.slug];
   const { compare_price: comparePrice, price } = product;
+  // The admin can mark a product as sold out while it still has stock.
+  const isOnSale = product.status === "active";
   const sizes = product.product_size_inventory
     .filter((size) => size.is_enabled)
     .sort((a, b) => SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size))
-    .map((size) => ({ size: size.size, available: size.stock > 0 }));
+    .map((size) => ({ size: size.size, available: isOnSale && size.stock > 0 }));
   const inStock =
-    sizes.length > 0 ? sizes.some((size) => size.available) : product.stock > 0;
+    sizes.length > 0 ? sizes.some((size) => size.available) : isOnSale && product.stock > 0;
 
   const isLowStock = inStock && product.stock <= LOW_STOCK_LIMIT;
 

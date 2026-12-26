@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   if (!category) {
     return {
-      title: `Category Not Found | ${settings.brand_name}`,
+      title: `Kategori nggak ketemu | ${settings.brand_name}`,
       robots: { index: false, follow: false },
     };
   }

@@ -60,7 +60,7 @@ pub async fn list(
         .from(Access::Service, "products")
         .select("id")
         .eq("id", &product_id)
-        .eq("status", "active")
+        .param("status", "in.(active,out_of_stock)")
         .maybe_one()
         .await
         .ok()
@@ -102,7 +102,7 @@ pub async fn list(
                 "images": row["images"],
                 "created_at": row["created_at"],
                 "updated_at": row["updated_at"],
-                "reviewerName": "Verified Buyer",
+                "reviewerName": "Pembeli terverifikasi",
                 "isOwn": is_own(row),
             })
         })

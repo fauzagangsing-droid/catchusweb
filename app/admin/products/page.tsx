@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { PUBLIC_PRODUCT_STATUSES } from "@/lib/product-status";
 import RequireAdminAuth from "@/components/admin/RequireAdminAuth";
 import Sidebar from "@/components/admin/Sidebar";
 import Topbar from "@/components/admin/Topbar";
@@ -155,7 +156,7 @@ function ProductsContent() {
       setListError(NEW_ARRIVAL_THUMBNAIL_REQUIRED_MESSAGE);
       return;
     }
-    if (nextFeatured && product.status !== "active") {
+    if (nextFeatured && !PUBLIC_PRODUCT_STATUSES.includes(product.status)) {
       setListError(NEW_ARRIVAL_ACTIVE_REQUIRED_MESSAGE);
       return;
     }
@@ -248,7 +249,7 @@ function ProductsContent() {
       setFormError(NEW_ARRIVAL_THUMBNAIL_REQUIRED_MESSAGE);
       return;
     }
-    if (values.featured && values.status !== "active") {
+    if (values.featured && !PUBLIC_PRODUCT_STATUSES.includes(values.status)) {
       setFormError(NEW_ARRIVAL_ACTIVE_REQUIRED_MESSAGE);
       return;
     }

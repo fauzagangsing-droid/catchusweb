@@ -11,16 +11,18 @@ import fields from "@/components/jalanan/Form.module.css";
 import shared from "@/components/jalanan/Jalanan.module.css";
 import PaperCard from "@/components/jalanan/PaperCard";
 import {
+  authPageHref,
   emailPattern,
   friendlyAuthError,
   getVerificationResendRemainingSeconds,
   recordVerificationEmailSent,
   validatePassword,
+  verificationRedirectUrl,
 } from "@/lib/customer-auth";
 import { createCustomerBrowserClient } from "@/lib/supabase/customer-browser";
 import styles from "./Auth.module.css";
 
-export default function RegisterForm() {
+export default function RegisterForm({ nextPath }: { nextPath?: string }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,7 +81,7 @@ export default function RegisterForm() {
         password,
         options: {
           data: { full_name: name },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/account?verified=1`,
+          emailRedirectTo: verificationRedirectUrl(nextPath),
         },
       });
       if (signUpError) {
@@ -124,7 +126,7 @@ export default function RegisterForm() {
         type: "signup",
         email: registeredEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/account?verified=1`,
+          emailRedirectTo: verificationRedirectUrl(nextPath),
         },
       });
 
@@ -158,7 +160,7 @@ export default function RegisterForm() {
         {resendError && <AuthStatus message={resendError} type="error" />}
         {resendSuccess && <AuthStatus message={resendSuccess} type="success" />}
 
-        <Link href="/login" className={shared.cta}>Ke halaman masuk</Link>
+        <Link href={authPageHref("/login", nextPath)} className={shared.cta}>Ke halaman masuk</Link>
         <button
           type="button"
           className={`${fields.textButton} ${styles.resend}`}
@@ -225,9 +227,14 @@ export default function RegisterForm() {
         {error && <AuthStatus message={error} type="error" />}
         <AuthButton loading={loading} idleText="Daftar" loadingText="Bikin akun..." />
       </form>
-      <GoogleButton label="Daftar pakai Google" disabled={loading} onError={setError} />
+      <GoogleButton
+        label="Daftar pakai Google"
+        nextPath={nextPath}
+        disabled={loading}
+        onError={setError}
+      />
       <p className={styles.switch}>
-        Sudah punya akun? <Link href="/login" className={styles.link}>Masuk</Link>
+        Sudah punya akun? <Link href={authPageHref("/login", nextPath)} className={styles.link}>Masuk</Link>
       </p>
       <LegalNote action="daftar" />
     </PaperCard>

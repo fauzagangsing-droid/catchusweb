@@ -35,8 +35,9 @@ const SECTIONS: LegalSection[] = [
     content: (
       <ul>
         <li>Bayar sesuai total pesanan ke tujuan yang tampil di halaman pembayaran, lalu unggah bukti bayarnya.</li>
+        <li>Bayar dan unggah buktinya dalam 24 jam. Lewat dari itu pesanan batal otomatis dan stoknya dilepas lagi.</li>
         <li>Pembayaran dicek manual. Pesanan diproses setelah pembayarannya kami terima.</li>
-        <li>Kalau bukti bayar ditolak, alasannya tampil di pesanan dan kamu bisa mengunggah ulang.</li>
+        <li>Kalau bukti bayar ditolak, alasannya tampil di pesanan dan kamu bisa mengunggah ulang dalam 24 jam.</li>
         <li>Pesanan yang belum dibayar, stoknya habis, atau terindikasi penipuan bisa kami batalkan. Uang yang sudah kami terima untuk pesanan yang kami batalkan akan dikembalikan.</li>
         <li>Voucher berlaku sesuai syarat, batas waktu, dan kuotanya.</li>
       </ul>

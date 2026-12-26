@@ -1,4 +1,5 @@
 import type {
+  Order,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
@@ -58,4 +59,18 @@ export function getCourierName(order: {
   shipping_courier: string | null;
 }): string {
   return order.courier_name ?? order.courier_code ?? order.shipping_courier ?? "-";
+}
+
+/** Same period as public.cancel_unpaid_orders() in the database. */
+const PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+const DEADLINE_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+});
+
+/** When an unpaid order is cancelled. A rejected proof starts a new period. */
+export function formatPaymentDeadline(order: Pick<Order, "updated_at">): string {
+  return `${DEADLINE_FORMAT.format(new Date(order.updated_at).getTime() + PAYMENT_WINDOW_MS)} WIB`;
 }

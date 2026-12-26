@@ -156,3 +156,16 @@ export function safeNextPath(value: string | null, fallback = "/"): string {
     return fallback;
   }
 }
+
+/** Link to the sign-in or sign-up page that keeps where the customer came from. */
+export function authPageHref(page: "/login" | "/register", nextPath?: string): string {
+  const next = safeNextPath(nextPath ?? null);
+  return next === "/" ? page : `${page}?next=${encodeURIComponent(next)}`;
+}
+
+/** Where the verification email leads: back to the product, or to the account. */
+export function verificationRedirectUrl(nextPath?: string): string {
+  const next = safeNextPath(nextPath ?? null);
+  const target = next === "/" ? "/account?verified=1" : encodeURIComponent(next);
+  return `${window.location.origin}/auth/callback?next=${target}`;
+}
