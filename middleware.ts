@@ -85,6 +85,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // Vercel does not run the Edge runtime in a project with several services.
+  runtime: "nodejs",
   matcher: [
     "/((?!admin(?:/|$)|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],

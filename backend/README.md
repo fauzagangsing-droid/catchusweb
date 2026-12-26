@@ -24,24 +24,21 @@ Start Next.js with `BACKEND_URL=http://localhost:8080`. `GET /health` returns `o
 
 ## Deploy on Vercel
 
-The API is a second Vercel project built from the same repository. The
-storefront project keeps its current settings.
+`vercel.json` at the repository root declares two services in one Vercel
+project: `web` (Next.js, public) and `api` (this service, private). Vercel
+builds both on every push and sets `BACKEND_URL` for the storefront from the
+service binding, so do not add that variable by hand.
 
-1. Import the repository again as a new project and set **Root Directory** to
-   `backend`. `vercel.json` selects the Rust framework preset.
-2. Add the variables from `.env.example`, except `PORT`, which Vercel sets.
-   - `ALLOWED_ORIGINS`: every origin customers use, for example both the `www`
-     and bare domains. Other origins get a 403 on writes.
-   - `APICO_API_KEY`: the same value as the storefront, because it also signs
-     shipping quotes.
-3. Set the function region to the one closest to the Supabase project.
-4. Deploy, then check that `/health` on the production domain returns `ok`.
-5. Set `BACKEND_URL` on the storefront project to that production domain, for
-   example `https://catchus-api.vercel.app`, and redeploy it.
+Both services read the project's environment variables:
 
-To roll back, remove `BACKEND_URL` and redeploy the storefront. Delete `app/api`
-only once the Rust service has proven itself, since that removes the rollback
-path.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are used when
+  `SUPABASE_URL` and `SUPABASE_ANON_KEY` are not set.
+- `ALLOWED_ORIGINS` falls back to `NEXT_PUBLIC_SITE_URL`. Set it when customers
+  use more than one origin. Other origins get a 403 on writes.
+- `SUPABASE_SERVICE_ROLE_KEY` is required. Without it the service does not
+  start, so an environment that lacks it, such as Preview, has no working API.
+
+To roll back, promote the previous deployment in Vercel.
 
 ## Checks
 
