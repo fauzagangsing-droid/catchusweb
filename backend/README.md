@@ -1,7 +1,7 @@
 # Catchus backend
 
-Rust (Axum) implementation of the storefront's `/api/*` endpoints. It replaces
-the route handlers in `app/api` with the same URLs, bodies and status codes.
+Rust (Axum) implementation of the storefront's `/api/*` endpoints.
+`app/api/[...path]` in the storefront forwards every request here unchanged.
 
 It talks to Supabase over HTTP (PostgREST, Auth, Storage) rather than opening a
 direct Postgres connection. Row level security and the `auth.uid()` checks in
@@ -9,7 +9,8 @@ the SQL functions therefore keep working, and nothing in `supabase/` changes.
 
 ## What stays in Next.js
 
-- `middleware.ts`: refreshes the customer session cookie, then forwards `/api/*`.
+- `middleware.ts`: refreshes the customer session cookie.
+- `app/api/[...path]`: forwards `/api/*` to this service.
 - `app/auth/callback`: exchanges the login code for a session cookie.
 - Pages and browser code that query Supabase directly, including most of the admin.
 
