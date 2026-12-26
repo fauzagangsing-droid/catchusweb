@@ -30,6 +30,10 @@ project: `web` (Next.js, public) and `api` (this service, private). Vercel
 builds both on every push and sets `BACKEND_URL` for the storefront from the
 service binding, so do not add that variable by hand.
 
+Vercel ignores the `images` settings of `next.config.js` in a project with
+services, and `/_next/image` then answers 404. `images` in `vercel.json` repeats
+them, so change both together.
+
 Both services read the project's environment variables:
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are used when
