@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import AuthStatus from "@/components/auth/AuthStatus";
 import GoogleButton from "@/components/auth/GoogleButton";
+import LegalNote from "@/components/auth/LegalNote";
 import PasswordInput from "@/components/auth/PasswordInput";
 import { translateAuthMessage } from "@/components/auth/messages";
 import fields from "@/components/jalanan/Form.module.css";
@@ -153,6 +154,7 @@ export default function LoginForm({ nextPath, initialError }: LoginFormProps) {
       <p className={styles.switch}>
         Belum punya akun? <Link href="/register" className={styles.link}>Daftar</Link>
       </p>
+      <LegalNote action="masuk" />
     </PaperCard>
   );
 }

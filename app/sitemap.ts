@@ -15,6 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 1,
   };
 
+  const legalEntries: MetadataRoute.Sitemap = ["/privacy", "/terms"].map((path) => ({
+    url: absoluteUrl(path),
+    changeFrequency: "yearly",
+    priority: 0.2,
+  }));
+
   const categoryEntries: MetadataRoute.Sitemap = (categoriesResult.data ?? []).map(
     (category) => ({
       url: absoluteUrl(`/category/${category.slug}`),
@@ -34,5 +40,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [homeEntry, ...categoryEntries, ...productEntries];
+  return [homeEntry, ...categoryEntries, ...productEntries, ...legalEntries];
 }

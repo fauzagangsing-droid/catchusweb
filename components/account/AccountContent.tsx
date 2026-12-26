@@ -11,6 +11,7 @@ import styles from "./Account.module.css";
 interface AccountContentProps {
   userId: string;
   email: string;
+  hasPassword: boolean;
   initialFullName: string | null;
   initialAvatarUrl: string | null;
   verified?: boolean;
@@ -19,6 +20,7 @@ interface AccountContentProps {
 export default function AccountContent({
   userId,
   email,
+  hasPassword,
   initialFullName,
   initialAvatarUrl,
   verified,
@@ -32,8 +34,8 @@ export default function AccountContent({
       <div className={styles.stack}>
         {verified && <AuthStatus message="Email sudah diverifikasi. Akunnya siap dipakai." type="success" />}
         <ProfileForm userId={userId} email={email} initialFullName={fullName} onNameChange={setFullName} />
-        <ChangePasswordForm />
-        <DeleteAccount email={email} />
+        {hasPassword && <ChangePasswordForm />}
+        <DeleteAccount email={email} hasPassword={hasPassword} />
       </div>
     </div>
   );

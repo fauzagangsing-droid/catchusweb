@@ -1,0 +1,48 @@
+.sheet {
+  position: relative;
+  display: grid;
+  gap: 36px;
+  width: min(100%, 860px);
+  margin-inline: auto;
+  padding: 44px 48px 48px;
+  box-shadow: 0 8px 18px #0008;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.updated {
+  font-weight: 700;
+}
+
+.sheet section {
+  display: grid;
+  gap: 12px;
+}
+
+.sheet h2 {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.sheet ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.sheet a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    padding: 38px 18px 32px;
+  }
+
+  .sheet h2 {
+    font-size: 26px;
+  }
+}

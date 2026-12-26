@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { whatsappHref } from "@/lib/showcase";
 import { safeNavigationHref } from "@/lib/safe-url";
 import logo from "@/public/jalanan/logo-putih.webp";
@@ -32,6 +33,8 @@ export default function SiteFooter({ settings }: { settings: WebsiteSettings }) 
             {link.label}
           </a>
         ))}
+        <Link href="/privacy">Privasi</Link>
+        <Link href="/terms">Syarat</Link>
         <span>{settings.copyright_text}</span>
       </div>
     </footer>

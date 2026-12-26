@@ -30,6 +30,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     getWebsiteSettings(),
   ]);
   const settings = settingsResult.data ?? DEFAULT_WEBSITE_SETTINGS;
+  const providers: unknown = user.app_metadata.providers;
+  // Accounts made with Google have no password to ask for.
+  const hasPassword = !Array.isArray(providers) || providers.includes("email");
   const email = user.email ?? "Email tidak tersedia";
 
   return (
@@ -49,6 +52,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             <AccountContent
               userId={user.id}
               email={email}
+              hasPassword={hasPassword}
               initialFullName={profileResult.data?.full_name ?? (typeof user.user_metadata.full_name === "string" ? user.user_metadata.full_name : null)}
               initialAvatarUrl={profileResult.data?.avatar_url ?? null}
               verified={resolvedSearchParams.verified === "1"}
